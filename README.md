@@ -1,53 +1,51 @@
-# AutoRECIST Assistant: Автоматизированный помощник рентгенолога
+# AutoRECIST Assistant: Automated Radiologist's Helper
 
-**Проект:** Разработка автоматизированной системы помощи врачу-рентгенологу при оценке динамики опухолевого процесса по данным парных КТ-исследований согласно критериям RECIST 1.1.
+**Project:** Development of an automated system to assist radiologists in assessing tumor dynamics based on paired CT studies according to RECIST 1.1 criteria.
 
-## 📋 Описание проекта
+## 📋 Project Description
 
-Данный проект направлен на создание программного обеспечения, которое автоматизирует рутинные этапы анализа КТ-изображений онкологических пациентов. Система призвана оказывать помощь врачу, предоставляя предварительные расчеты и визуализацию.
+This project aims to create software that automates routine stages of analyzing CT images for oncology patients. The system is designed to assist physicians by providing preliminary calculations and visualizations.
 
-### Ключевые функции:
+### Key Functions:
 
-1. **Оценка динамики контрольных очагов:**
-   - Импорт и проверка совместимости DICOM-серий.
-   - Пространственное совмещение изображений.
-   - Автоматическая детекция и сегментация известных очагов.
-   - Расчет объемов и линейных измерений (сумма длинных диаметров).
-   - Формирование проекта вывода с предложением категории ответа по RECIST 1.1.
+1. **Assessment of Target Lesion Dynamics:**
+   - Import and compatibility check of DICOM series.
+   - Spatial registration of images.
+   - Automatic detection and segmentation of known lesions.
+   - Calculation of volumes and linear measurements (sum of long diameters).
+   - Generation of draft conclusions with proposed response categories per RECIST 1.1.
 
-2. **Поиск новых очагов:**
-   - Построение и анализ субтракционных карт для выявления патологий, отсутствовавших в первичном исследовании.
-   - Поиск "новых" очагов, отсутствующих в исходном исследовании.
-   - Передача результатов врачу для клинической интерпретации.
+2. **Detection of New Lesions:**
+   - Construction and analysis of subtraction maps to identify pathologies absent in the primary study.
+   - Search for "new" lesions not present in the baseline study.
+   - Transfer of results to the physician for clinical interpretation.
 
-## 🗂️ Документация
+## 🗂️ Documentation
 
-Подробные технические задания хранятся в папке `/docs`:
+Detailed technical specifications are stored in the `/docs` folder:
 
-- **[TZ_AutoRECIST_Masks.md](./docs/TZ_AutoRECIST_Masks.md)** — Спецификация модуля сегментации и расчета динамики существующих очагов.
-- **[TZ_Subtraction_NewLesions.md](./docs/TZ_Subtraction_NewLesions.md)** — Спецификация модуля субтракции и поиска новых образований.
+- **[TZ_AutoRECIST_Masks.md](./docs/TZ_AutoRECIST_Masks.md)** — Specification for the module segmenting and calculating dynamics of existing target lesions.
+- **[TZ_Subtraction_NewLesions.md](./docs/TZ_Subtraction_NewLesions.md)** — Specification for the subtraction module detecting new formations.
 
+Documents are prepared in accordance with GOST 34.602-2020 standards.
 
+## 💾 Dataset
 
-Документы составлены в соответствии с ГОСТ 34.602-2020.
+For developing segmentation algorithms and training models, we use an open dataset from the Zenodo platform.
 
-## 💾 Набор данных
-
-Для разработки алгоритмов сегментации и обучения моделей используется открытый набор данных с платформы Zenodo.
-
-**Источник данных:**
+**Data Source:**
 Rojas-Pizarro, R., et al. (2025). *A CT Dataset with RECIST Measurements and Comprehensive Segmentation Masks for Tumors and Lymph Nodes* (Version 1.1.0). 
 DOI: [10.5281/zenodo.17788162](https://doi.org/10.5281/zenodo.17788162)
 
-**Структура датасета:**
-- Архив содержит 58 КТ-серий от 22 пациентов с аннотированными масками сегментации (1,246 очагов).
-- Изображения и маски: формат `.nii.gz`.
-- Метаданные: `patients.csv`, `series.json`.
-- Измерения RECIST: `recist_measurements.csv` (для 82 таргетных очагов).
+**Dataset Structure:**
+- The archive contains 58 CT series from 22 patients with annotated segmentation masks (1,246 lesions).
+- Images and masks: `.nii.gz` format.
+- Metadata: `patients.csv`, `series.json`.
+- RECIST measurements: `recist_measurements.csv` (for 82 target lesions).
 
 <div align="center">
 
-[![Download Dataset](https://img.shields.io/badge/⬇️_Dataset-Zenodo-green?style=for-the-badge)](https://zenodo.org/records/17788162/files/final-formatted.zip?download=1)
+[![Download Dataset](https://img.shields.io/badge/⬇️_Download_Zenodo_Dataset-green?style=for-the-badge)](https://zenodo.org/records/17788162/files/final-formatted.zip?download=1)
 
 </div>
 
