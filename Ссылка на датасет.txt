@@ -1,0 +1,7 @@
+## Датасет
+
+В проекте используется открытый набор данных с платформы Zenodo.
+
+Вы можете скачать архив вручную по ссылке https://zenodo.org/records/17788162/files/final-formatted.zip?download=1
+
+Rojas-Pizarro, R., Vásquez-Venegas, C., Eyssautier Susarte, M. F., Pereira Retamales, G., Härtel, S., & Cabrera-Vives, G. (2025). A CT Dataset with RECIST Measurements and Comprehensive Segmentation Masks for Tumors and Lymph Nodes (Version 1.1.0) [Dataset]. Zenodo. https://doi.org/10.5281/zenodo.17788162
