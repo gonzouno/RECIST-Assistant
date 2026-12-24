@@ -1,181 +1,112 @@
-ТЕХНИЧЕСКОЕ ЗАДАНИЕ (ГОСТ 34.602-2020)
+# TECHNICAL SPECIFICATION (GOST 34.602-2020)
+for the creation of an automated system
+**"Automated Radiologist's Assistant for Detecting New Lesions Based on Paired CT Studies"**
 
-на создание автоматизированной системы
+## 1. General Information
 
-«Автоматизированный помощник рентгенолога для поиска новых очагов по
-данным парных КТ-исследований»
+### 1.1. Full Name of the Automated System:
+Automated System for Assisting Radiologists in Detecting New Lesions Based on Paired Computed Tomography Studies.
 
-# 1. Общие сведения
+## 2. Goals and Purpose of Creating the Automated System
 
-## 1.1. Полное наименование автоматизированной системы:
+### 2.1. Goals of Creation
 
-Автоматизированная система помощи рентгенологу при поиске новых очагов
-по данным парных компьютерно-томографических исследований
+2.1.1. **Goal 1.** Reduction of the median time required for assessing pathological process dynamics when comparing paired CT studies.
 
-# 2. Цели и назначение создания автоматизированной системы
+2.1.2. **Goal 2.** Decrease in the number of diagnostic errors.
 
-## 2.1. Цели создания АС
+2.1.3. **Goal 3.** Improvement of inter-expert consistency in measuring and matching target lesions.
 
-2.1.1. Цель 1. Сокращение медианного времени оценки динамики
-патологического процесса при сравнении парных КТ-исследований.
+2.1.4. **Goal 4.** Enhancement of result clarity for oncologists.
 
-2.1.2. Цель 2. Уменьшение числа диагностических ошибок.
+### 2.2. Purpose of the System
 
-2.1.3. Цель 3. Повышение межэкспертной согласованности измерения и
-сопоставления контрольных очагов.
+#### 2.2.1. Type of Automated Activity:
+The system automates the measurement and analysis stage of the radiologist's activity during comparative analysis of paired CT studies of a single patient, performed at different times, in the context of evaluating tumor process dynamics according to RECIST criteria.
 
-2.1.4 Цель 4. Повышение наглядности результатов для врачей-онкологов
+#### 2.2.2. Scope of Automated Activities Includes:
 
-## 2.2. Назначение АС
+-   Import and initial validation of DICOM studies;
+-   Assessment of quality and compatibility of the pair of CT studies;
+-   Spatial registration of images;
+-   Construction of subtraction maps;
+-   Detection of "new" lesions based on subtraction images;
+-   Transfer of results to the physician for editing, confirmation, and final use in the report;
+-   Generation of a draft brief conclusion regarding the appearance or absence of "new" lesions.
 
-2.2.1. Вид автоматизируемой деятельности:
+#### 2.2.3. Not Automated (Remains with the Radiologist):
 
-АС автоматизирует измерительно-аналитический этап деятельности
-врача-рентгенолога при сравнительном анализе парных КТ-исследований
-одного пациента, выполненных в разные моменты времени, в контексте
-оценки динамики опухолевого процесса по критериям RECIST.
+-   Establishment of diagnosis;
+-   Final determination of RECIST response category;
+-   Decision on study compatibility in controversial clinical cases;
+-   Approval of the final report.
 
-2.2.2. В область автоматизируемой деятельности входят:
+#### 2.2.4. Result Status:
+The system generates results in **"draft"** or **"proposal"** status requiring physician confirmation. The final report is formed by the physician after confirming or correcting the system's results.
 
--   импорт и первичная проверка DICOM-исследований;
+## 3. Characteristics of Automation Objects
 
--   оценка качества и совместимости пары КТ-исследований;
+### 3.1. Object of Automation
 
--   пространственное совмещение изображений;
+3.1.1. The object of automation is the radiologist's activity in performing comparative analysis of paired CT studies of oncology patients to evaluate the dynamics of measured target lesions.
 
--   построение субтракционной карты;
+3.1.2. Current Process Without System:
 
--   детекция «новых» очагов на основе субтракционных изображений;
+-   Physician opens two CT studies of one patient in PACS or on a workstation;
+-   Visually finds "new" lesions that appeared between studies;
+-   Manually measures lesion diameters and assesses changes;
+-   Formulates conclusion on dynamics.
 
--   передача результатов врачу для редактирования, подтверждения и
-    окончательного использования в заключении;
+3.1.3. Main Problems of Current Process:
 
--   формирование проекта краткого вывода по появлению и отсутствию
-    «новых» очагов.
+-   Time costs for visual search of "new" lesions;
+-   High labor intensity of the search process when there are many lesions.
 
-2.2.3. Не автоматизируются и остаются за врачом-рентгенологом:
+### 3.2. Operating Conditions
 
--   постановка диагноза;
+3.2.1. The system operates at the radiologist's workstation.
 
--   окончательное определение категории ответа по RECIST;
+3.2.2. Technical Means Used: To be specified.
 
--   решение о совместимости исследований в спорных клинических случаях;
+3.2.3. Data Placement Requirements:
+Processing of personal data and medical images is performed strictly within the organization's secure perimeter. Data must not be transmitted to external cloud services without separate approval and compliance with Russian Federation laws regarding personal data protection and medical confidentiality.
+Only anonymized datasets are used for development and testing.
 
--   утверждение итогового заключения.
+### 3.3. Domain Objects and Terminology
 
-2.2.4. АС формирует результаты в статусе «проект» или «предложение»,
-требующие подтверждения врача. Окончательное заключение формируется
-врачом после подтверждения или корректировки результатов АС.
+3.3.1. Domain Objects: "New" pathological measurable lesions compliant with RECIST 1.1 criteria, which are visualized on the Control CT and were not visualized on the Primary CT.
 
-# 3. Характеристика объектов автоматизации
+3.3.2. Key Terms:
 
-## 3.1. Объект автоматизации
+-   **Primary CT (Baseline):** The first, initial study against which dynamics are evaluated;
+-   **Control CT (Follow-up):** The repeated study compared with the Primary CT;
+-   **Target Lesion:** A measurable lesion selected for monitoring dynamics;
+-   **Non-target Lesion:** A lesion not selected as a target but subject to evaluation by the physician;
+-   **Subtraction Map:** Additional synthetic series obtained during post-processing.
 
-3.1.1. Объектом автоматизации является деятельность врача-рентгенолога
-при выполнении сравнительного анализа парных КТ-исследований
-онкологических пациентов для оценки динамики измеряемых контрольных
-очагов.
+3.3.3. Scenario for First Version: Comparison of two studies: Primary and Control CT.
 
-3.1.2. Текущий процесс выполнения работы без АС:
+## 4. Requirements for the Automated System
 
--   врач открывает два КТ-исследования одного пациента в PACS или на
-    рабочей станции;
+### 4.1. General System Requirements
 
--   визуально находит «новые» очаги, появившиеся между исследованиями;
+4.1.1. The system must consist of the following main components:
 
--   вручную измеряет диаметры очагов и оценивает изменения;
+-   DICOM data import module;
+-   Quality control and study compatibility module;
+-   Image spatial registration module;
+-   Subtraction map construction module;
+-   Draft conclusion generation module;
+-   User interface for physician;
+-   Report export module.
 
--   формулирует вывод по динамике.
+### 4.2. Functional Requirements
 
-3.1.3. Основные проблемы текущего процесса:
-
--   затраты времени на визуальный поиск «новых» очагов;
-
--   высокая трудоемкость процесса поиска при большом количестве очагов;
-
-## 3.2. Условия эксплуатации объекта автоматизации
-
-3.2.1. АС эксплуатируется на рабочем месте врача-рентгенолога.
-
-3.2.2. Используемые технические средства:
-
--   рабочая станция;
-
--   операционная система: \[Windows / Linux \];
-
--   графическая подсистема: \[указать GPU / VRAM, если известно\];
-
--   сеть: \[локальная сеть / изолированный контур / иное\];
-
--   PACS: \[наименование / версия / протокол обмена\];
-
--   архивы DICOM: \[локальные папки / сетевые хранилища / PACS\].
-
-3.2.3. Требования к размещению данных:
-
-Обработка персональных данных и медицинских изображений выполняется
-только внутри контура организации. Данные не должны передаваться во
-внешние облачные сервисы без отдельного согласования и выполнения
-требований законодательства Российской Федерации в сфере персональных
-данных и медицинской тайны.
-
-Для разработки и тестирования используются обезличенные наборы данных.
-
-## 3.3. Предметные объекты и терминология
-
-3.3.1. Предметными объектами АС являются «новые» патологические
-измеряемые очаги, соответствующие критериям RECIST 1.1, которые
-визуализируются на контрольном КТ и не визуализровались на первичном КТ.
-
-3.3.2. Основные термины:
-
--   КТ-первичное --- первое, исходное исследование, относительно
-    которого оценивается динамика;
-
--   КТ-контрольное --- повторное исследование, с которым сравнивается
-    КТ-первичное;
-
--   контрольный (таргетный) очаг --- измеряемый очаг, выбранный для
-    мониторинга динамики;
-
--   неконтрольный (нетаргетный) очаг --- очаг, не выбранный в качестве
-    контрольного, но подлежащий оценке врачом;
-
--   субтракционная карта --- дополнительная синтетическая серия,
-    полученная при постобработке.
-
-3.3.3. Для первой версии АС основной сценарий --- сравнение двух
-исследований: первичного и контрольного КТ
-
-# 4. Требования к автоматизированной системе
-
-## 4.1. Требования к системе в целом
-
-4.1.1. АС должна состоять из следующих основных компонентов:
-
--   модуль импорта DICOM-данных;
-
--   модуль контроля качества и совместимости исследований;
-
--   модуль пространственного совмещения изображений;
-
--   модуль построения субтракционной карты;
-
--   модуль формирования проекта вывода;
-
--   пользовательский интерфейс врача;
-
--   модуль экспорта отчёта.
-
-## 4.2. Требования к функциям, выполняемым АС:
-
-### 4.2. Требования к функциям, выполняемым АС (Модуль субтракции)
-
-| ID | Требование |
+| ID | Requirement |
 | :--- | :--- |
-| **F-01** | Импорт DICOM-серий двух исследований одного пациента из локальной папки, выбор серии. |
-| **F-02** | Автоматическая проверка совместимости КТ-изображений. |
-| **F-03** | Пространственное совмещение КТ2 и КТ1:<br>- жёсткое для костных/неподвижных областей,<br>- деформируемое для грудной клетки и живота. |
-| **F-04** | Построение субтракционной карты. |
-| **F-05** | Проект вывода:<br>- измерения и % динамики по очагам и суммарно;<br>- предложение категории ответа по правилам RECIST 1.1. |
-| **F-06** | Экспорт структурированного отчёта (PDF; DICOM SR); сохранение измерений для следующей временной точки. |
+| **F-01** | Import DICOM series of two studies of one patient from local folder, series selection. |
+| **F-02** | Automatic compatibility check of CT images. |
+| **F-03** | Spatial registration of CT2 and CT1:<br>- Rigid for bone/static areas,<br>- Deformable for chest and abdomen. |
+| **F-04** | Construction of subtraction map. |
+| **F-05** | Draft Conclusion:<br>- Measurements and % dynamics per lesion and total;<br>- Proposal of response category per RECIST 1.1 rules. |
+| **F-06** | Export structured report (PDF; DICOM SR); saving measurements for next time point. |
