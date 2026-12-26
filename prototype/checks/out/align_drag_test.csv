@@ -1,0 +1,50 @@
+patient,region,base_date,fu_date,run,drag_mm,drag_from_right_mm,bone_overlap,verdict,policy,n_targets,median_mm,max_mm
+3,abdomen,20210615,20210825,"original pair, automatic with a second try",,,0.78,looks right,no second try needed,3,3.6,4.8
+3,abdomen,20210615,20210825,"hard pair, automatic with a second try",,,0.697,looks right,no second try needed,3,4.8,5.0
+3,abdomen,20210615,20210825,"hard pair, automatic",,,0.696,looks right,,3,4.8,5.0
+3,abdomen,20210615,20210825,"hard pair, dragged: 12 mm off (a)",3 -8 11,11.7,0.699,looks right,used as the starting point and fine-tuned by 14 mm,3,4.8,5.0
+3,abdomen,20210615,20210825,"hard pair, dragged: 12 mm off (b)",-11 4 -3,11.7,0.699,looks right,used as the starting point and fine-tuned by 12 mm,3,4.8,5.0
+3,abdomen,20210615,20210825,"hard pair, dragged: 25 mm off",7 -12 23,24.5,0.699,looks right,used as the starting point and fine-tuned by 27 mm,3,4.8,5.0
+3,abdomen,20210615,20210825,"hard pair, dragged: picture match",0 -20 -28,35.8,0.699,looks right,used as the starting point and fine-tuned by 35 mm,3,4.8,5.0
+3,abdomen,20210615,20211027,"original pair, automatic with a second try",,,0.78,looks right,no second try needed,3,3.5,6.6
+3,abdomen,20210615,20211027,"hard pair, automatic with a second try",,,0.671,looks right,no second try needed,3,3.2,6.1
+3,abdomen,20210615,20211027,"hard pair, automatic",,,0.671,looks right,,3,3.2,6.1
+3,abdomen,20210615,20211027,"hard pair, dragged: 12 mm off (a)",4 -2 16,11.7,0.701,looks right,used as the starting point and fine-tuned by 14 mm,3,3.1,6.3
+3,abdomen,20210615,20211027,"hard pair, dragged: 12 mm off (b)",-10 10 2,11.7,0.701,looks right,used as the starting point and fine-tuned by 11 mm,3,3.1,6.3
+3,abdomen,20210615,20211027,"hard pair, dragged: 25 mm off",8 -6 28,24.5,0.701,looks right,used as the starting point and fine-tuned by 27 mm,3,3.1,6.3
+3,abdomen,20210615,20211027,"hard pair, dragged: picture match",0 2 8,3.3,0.701,looks right,used as the starting point and fine-tuned by 5 mm,3,3.1,6.3
+13,abdomen,20210610,20210819,"original pair, automatic with a second try",,,0.794,looks right,no second try needed,2,6.0,7.2
+13,abdomen,20210610,20210819,"hard pair, automatic with a second try",,,0.707,looks right,the first try scored 0.131; a second try from where the skeleton pictures match best (112 mm away) scored 0.707: the second try was kept,2,6.0,7.1
+13,abdomen,20210610,20210819,"hard pair, automatic",,,0.131,probably wrong,,2,98.5,101.9
+13,abdomen,20210610,20210819,"hard pair, dragged: 12 mm off (a)",9 -26 111,11.7,0.707,looks right,used as the starting point and fine-tuned by 12 mm,2,6.0,7.1
+13,abdomen,20210610,20210819,"hard pair, dragged: 12 mm off (b)",-5 -14 97,11.7,0.707,looks right,used as the starting point and fine-tuned by 12 mm,2,6.0,7.1
+13,abdomen,20210610,20210819,"hard pair, dragged: 25 mm off",13 -30 123,24.5,0.707,looks right,used as the starting point and fine-tuned by 25 mm,2,6.0,7.1
+13,abdomen,20210610,20210819,"hard pair, dragged: picture match",2 -46 102,26.0,0.707,looks right,used as the starting point and fine-tuned by 26 mm,2,6.0,7.1
+13,abdomen,20210610,20211021,"original pair, automatic with a second try",,,0.798,looks right,no second try needed,2,6.5,8.7
+13,abdomen,20210610,20211021,"hard pair, automatic with a second try",,,0.702,looks right,no second try needed,2,6.7,8.9
+13,abdomen,20210610,20211021,"hard pair, automatic",,,0.702,looks right,,2,6.7,8.9
+13,abdomen,20210610,20211021,"hard pair, dragged: 12 mm off (a)",7 -7 8,11.7,0.702,looks right,used as the starting point and fine-tuned by 13 mm,2,6.7,8.9
+13,abdomen,20210610,20211021,"hard pair, dragged: 12 mm off (b)",-7 5 -6,11.7,0.702,looks right,used as the starting point and fine-tuned by 11 mm,2,6.7,8.9
+13,abdomen,20210610,20211021,"hard pair, dragged: 25 mm off",11 -11 20,24.5,0.702,looks right,used as the starting point and fine-tuned by 25 mm,2,6.7,8.9
+13,abdomen,20210610,20211021,"hard pair, dragged: picture match",0 -28 0,26.8,0.702,looks right,used as the starting point and fine-tuned by 28 mm,2,6.7,8.9
+30,thorax,20230321,20230522,"original pair, automatic with a second try",,,0.489,uncertain,the first try scored 0.489; a second try from where the skeleton pictures match best (10 mm away) scored 0.489: the first try was kept,2,1.0,1.6
+30,thorax,20230321,20230522,"hard pair, automatic with a second try",,,0.491,uncertain,the first try scored 0.491; a second try from where the skeleton pictures match best (13 mm away) scored 0.491: the first try was kept,2,1.0,1.5
+30,thorax,20230321,20230522,"hard pair, automatic",,,0.491,uncertain,,2,1.0,1.5
+30,thorax,20230321,20230522,"hard pair, dragged: 12 mm off (a)",6 -6 7,11.7,0.491,uncertain,used as the starting point and fine-tuned by 11 mm,2,1.0,1.5
+30,thorax,20230321,20230522,"hard pair, dragged: 12 mm off (b)",-8 6 -7,11.7,0.491,uncertain,used as the starting point and fine-tuned by 12 mm,2,1.0,1.5
+30,thorax,20230321,20230522,"hard pair, dragged: 25 mm off",10 -10 19,24.5,0.491,uncertain,used as the starting point and fine-tuned by 24 mm,2,1.0,1.5
+30,thorax,20230321,20230522,"hard pair, dragged: picture match",0 -10 8,13.6,0.491,uncertain,used as the starting point and fine-tuned by 13 mm,2,1.0,1.5
+30,thorax,20230321,20230720,"original pair, automatic with a second try",,,0.484,uncertain,the first try scored 0.484; a second try from where the skeleton pictures match best (11 mm away) scored 0.484: the first try was kept,2,1.9,2.5
+30,thorax,20230321,20230720,"hard pair, automatic with a second try",,,0.433,uncertain,the first try scored 0.433; a second try from where the skeleton pictures match best (16 mm away) scored 0.433: the first try was kept,2,1.4,1.7
+30,thorax,20230321,20230720,"hard pair, automatic",,,0.433,uncertain,,2,1.4,1.7
+30,thorax,20230321,20230720,"hard pair, dragged: 12 mm off (a)",6 -6 8,11.7,0.433,uncertain,used as the starting point and fine-tuned by 11 mm,2,1.5,1.7
+30,thorax,20230321,20230720,"hard pair, dragged: 12 mm off (b)",-8 6 -6,11.7,0.433,uncertain,used as the starting point and fine-tuned by 12 mm,2,1.5,1.7
+30,thorax,20230321,20230720,"hard pair, dragged: 25 mm off",10 -10 20,24.5,0.433,uncertain,used as the starting point and fine-tuned by 24 mm,2,1.4,1.7
+30,thorax,20230321,20230720,"hard pair, dragged: picture match",-2 -12 10,16.0,0.433,uncertain,used as the starting point and fine-tuned by 16 mm,2,1.5,1.7
+35,abdomen,20210707,20210913,"original pair, automatic with a second try",,,0.78,looks right,no second try needed,3,5.1,6.6
+35,abdomen,20210707,20210913,"hard pair, automatic with a second try",,,0.842,looks right,the first try scored 0.185; a second try from where the skeleton pictures match best (84 mm away) scored 0.842: the second try was kept,3,2.6,6.5
+35,abdomen,20210707,20210913,"hard pair, automatic",,,0.185,probably wrong,,3,80.0,82.2
+35,abdomen,20210707,20210913,"hard pair, dragged: 12 mm off (a)",3 -7 -76,11.7,0.842,looks right,used as the starting point and fine-tuned by 10 mm,3,2.6,6.5
+35,abdomen,20210707,20210913,"hard pair, dragged: 12 mm off (b)",-11 5 -90,11.7,0.842,looks right,used as the starting point and fine-tuned by 13 mm,3,2.6,6.5
+35,abdomen,20210707,20210913,"hard pair, dragged: 25 mm off",7 -11 -64,24.5,0.842,looks right,used as the starting point and fine-tuned by 23 mm,3,2.6,6.5
+35,abdomen,20210707,20210913,"hard pair, dragged: picture match",-4 -2 -84,1.5,0.842,looks right,used as the starting point and fine-tuned by 3 mm,3,2.6,6.5

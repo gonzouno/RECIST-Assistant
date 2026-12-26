@@ -1,0 +1,207 @@
+limits: lined up from 0.74, probably not lined up below 0.65; soft-tissue limit 5.0 mm
+
+== the tool's own alignment of each pair, and the same moved on purpose
+  p7 abdomen 20210526>20210802       matched 0.938 looks right    plain 0.806 | targets 2, worst 2.0 mm
+  p7 abdomen 20210526>20211007       matched 0.899 looks right    plain 0.755 | targets 2, worst 6.7 mm
+  p8 abdomen 20220825>20221012       matched 0.876 looks right    plain 0.716 | targets 3, worst 2.8 mm
+  p8 abdomen 20220825>20221129       matched 0.857 looks right    plain 0.703 | targets 3, worst 1.5 mm
+  p8 abdomen 20220825>20230117       matched 0.878 looks right    plain 0.72 | targets 3, worst 9.7 mm
+  p8 thorax 20220825>20221129        matched 0.789 looks right    plain 0.484 | targets 0, worst - mm
+  p12 thorax 20190415>20190703       matched 0.913 looks right    plain 0.752 | targets 2, worst 0.8 mm
+  p12 thorax 20190415>20191030       matched 0.916 looks right    plain 0.762 | targets 2, worst 4.7 mm
+  p16 thorax 20230612>20230808       matched 0.800 looks right    plain 0.534 | targets 2, worst 4.7 mm
+  p16 thorax 20230612>20230914       matched 0.805 looks right    plain 0.551 | targets 2, worst 5.6 mm
+  p22 abdomen 20201029>20210112      matched 0.918 looks right    plain 0.792 | targets 2, worst 3.7 mm
+  p22 abdomen 20201029>20210317      matched 0.946 looks right    plain 0.808 | targets 2, worst 8.1 mm
+  p22 thorax 20201029>20210112       matched 0.808 looks right    plain 0.516 | targets 0, worst - mm
+  p22 thorax 20201029>20210317       matched 0.805 looks right    plain 0.509 | targets 0, worst - mm
+  p23 abdomen 20210729>20211103      matched 0.874 looks right    plain 0.738 | targets 2, worst 3.3 mm
+  p23 abdomen 20210729>20211207      matched 0.903 looks right    plain 0.784 | targets 2, worst 6.8 mm
+  p25 abdomen 20221220>20230206      matched 0.989 looks right    plain 0.9 | targets 1, worst 1.9 mm
+  p25 abdomen 20221220>20230317      matched 0.985 looks right    plain 0.886 | targets 1, worst 3.4 mm
+  p31 thorax 20230810>20231017       matched 0.822 looks right    plain 0.589 | targets 1, worst 0.3 mm
+PASS  aligned pairs with every target within 10 mm are called lined up: 16 of 16 (pairs without outlined targets: 3, called lined up: 3)
+
+  moved  5 mm:  38 positions | matched 0.716 to 0.948 | lined up 33, not sure 5, probably not 0
+  moved 10 mm: 114 positions | matched 0.554 to 0.825 | lined up 12, not sure 35, probably not 67
+  moved 15 mm:  38 positions | matched 0.545 to 0.722 | lined up 0, not sure 17, probably not 21
+  moved 20 mm: 114 positions | matched 0.375 to 0.662 | lined up 0, not sure 4, probably not 110
+  moved 25 mm:  38 positions | matched 0.476 to 0.622 | lined up 0, not sure 0, probably not 38
+  moved 30 mm:  38 positions | matched 0.437 to 0.583 | lined up 0, not sure 0, probably not 38
+  moved 40 mm:  38 positions | matched 0.368 to 0.518 | lined up 0, not sure 0, probably not 38
+PASS  no position moved 15 mm or more is called lined up: 0 of 266 called lined up
+
+PASS  at most 1 in 10 positions moved 20 mm or more escapes 'probably not lined up': 4 of 228 escape; p25 abdomen 20221220>20230206 moved 0,0,20: 0.659; p25 abdomen 20221220>20230206 moved 0,0,-20: 0.653; p25 abdomen 20221220>20230317 moved 0,0,20: 0.662; p25 abdomen 20221220>20230317 moved 0,0,-20: 0.651
+
+== the tool's own second try
+  p7 abdomen 20210526>20210802       original pair, automatic with a second try matched 0.938 looks right    worst target 2.0 mm; second try False
+  p7 abdomen 20210526>20211007       original pair, automatic with a second try matched 0.899 looks right    worst target 6.7 mm; second try False
+  p8 abdomen 20220825>20221012       original pair, automatic with a second try matched 0.876 looks right    worst target 2.8 mm; second try False
+  p8 abdomen 20220825>20221129       original pair, automatic with a second try matched 0.857 looks right    worst target 1.5 mm; second try False
+  p8 abdomen 20220825>20230117       original pair, automatic with a second try matched 0.878 looks right    worst target 9.7 mm; second try False
+  p12 thorax 20190415>20190703       original pair, automatic with a second try matched 0.913 looks right    worst target 0.8 mm; second try False
+  p12 thorax 20190415>20191030       original pair, automatic with a second try matched 0.916 looks right    worst target 4.7 mm; second try False
+  p16 thorax 20230612>20230808       original pair, automatic with a second try matched 0.800 looks right    worst target 4.7 mm; second try False
+  p16 thorax 20230612>20230914       original pair, automatic with a second try matched 0.805 looks right    worst target 5.6 mm; second try False
+  p22 abdomen 20201029>20210112      original pair, automatic with a second try matched 0.918 looks right    worst target 3.7 mm; second try False
+  p22 abdomen 20201029>20210317      original pair, automatic with a second try matched 0.946 looks right    worst target 8.1 mm; second try False
+  p23 abdomen 20210729>20211103      original pair, automatic with a second try matched 0.874 looks right    worst target 3.3 mm; second try False
+  p23 abdomen 20210729>20211207      original pair, automatic with a second try matched 0.903 looks right    worst target 6.8 mm; second try False
+PASS  original pair, automatic with a second try: all targets within 15 mm: 13 of 13
+
+  p7 abdomen 20210526>20210802       hard pair, automatic                       matched 0.343 probably wrong worst target 172.6 mm; second try False
+  p7 abdomen 20210526>20211007       hard pair, automatic                       matched 0.657 uncertain      worst target 10.5 mm; second try False (within run-to-run noise of a limit)
+  p8 abdomen 20220825>20221012       hard pair, automatic                       matched 0.829 looks right    worst target 3.5 mm; second try False
+  p8 abdomen 20220825>20221129       hard pair, automatic                       matched 0.811 looks right    worst target 2.5 mm; second try False
+  p8 abdomen 20220825>20230117       hard pair, automatic                       matched 0.770 looks right    worst target 11.3 mm; second try False
+  p12 thorax 20190415>20190703       hard pair, automatic                       matched 0.900 looks right    worst target 0.9 mm; second try False
+  p12 thorax 20190415>20191030       hard pair, automatic                       matched 0.902 looks right    worst target 5.2 mm; second try False
+  p16 thorax 20230612>20230808       hard pair, automatic                       matched 0.751 looks right    worst target 4.7 mm; second try False
+  p16 thorax 20230612>20230914       hard pair, automatic                       matched 0.757 looks right    worst target 5.7 mm; second try False
+  p22 abdomen 20201029>20210112      hard pair, automatic                       matched 0.624 probably wrong worst target 55.2 mm; second try False
+  p22 abdomen 20201029>20210317      hard pair, automatic                       matched 0.693 uncertain      worst target 7.0 mm; second try False
+  p23 abdomen 20210729>20211103      hard pair, automatic                       matched 0.896 looks right    worst target 7.7 mm; second try False
+  p23 abdomen 20210729>20211207      hard pair, automatic                       matched 0.509 probably wrong worst target 43.7 mm; second try False
+  (no line fixed for the first try alone: 10 of 13 within 15 mm; of the 3 that are not, called probably not lined up: 3)
+
+  p7 abdomen 20210526>20210802       hard pair, automatic with a second try     matched 0.906 looks right    worst target 1.7 mm; second try True
+  p7 abdomen 20210526>20211007       hard pair, automatic with a second try     matched 0.773 looks right    worst target 1.6 mm; second try True
+  p8 abdomen 20220825>20221012       hard pair, automatic with a second try     matched 0.829 looks right    worst target 3.5 mm; second try False
+  p8 abdomen 20220825>20221129       hard pair, automatic with a second try     matched 0.809 looks right    worst target 2.5 mm; second try False
+  p8 abdomen 20220825>20230117       hard pair, automatic with a second try     matched 0.774 looks right    worst target 11.1 mm; second try False
+  p12 thorax 20190415>20190703       hard pair, automatic with a second try     matched 0.900 looks right    worst target 0.9 mm; second try False
+  p12 thorax 20190415>20191030       hard pair, automatic with a second try     matched 0.902 looks right    worst target 5.2 mm; second try False
+  p16 thorax 20230612>20230808       hard pair, automatic with a second try     matched 0.751 looks right    worst target 4.7 mm; second try False
+  p16 thorax 20230612>20230914       hard pair, automatic with a second try     matched 0.757 looks right    worst target 5.7 mm; second try False
+  p22 abdomen 20201029>20210112      hard pair, automatic with a second try     matched 0.878 looks right    worst target 3.5 mm; second try True
+  p22 abdomen 20201029>20210317      hard pair, automatic with a second try     matched 0.914 looks right    worst target 7.6 mm; second try True
+  p23 abdomen 20210729>20211103      hard pair, automatic with a second try     matched 0.896 looks right    worst target 7.7 mm; second try False
+  p23 abdomen 20210729>20211207      hard pair, automatic with a second try     matched 0.929 looks right    worst target 6.3 mm; second try True
+PASS  hard pair, automatic with a second try: all targets within 15 mm: 13 of 13
+
+== a position placed by the user
+  p7 abdomen 20210526>20210802       6 mm off   applied           kept as placed False shifted   8.5 mm turned  3.3 | suggestion     - mm | matched 0.913 looks right    worst target   2.0 mm | soft tissue True
+  p7 abdomen 20210526>20210802       12 mm off  applied           kept as placed True  shifted   0.0 mm turned  0.0 | suggestion  10.3 mm | matched 0.510 probably wrong worst target  13.5 mm | soft tissue False
+  p7 abdomen 20210526>20210802       12 mm off  suggestion taken  kept as placed False shifted   3.4 mm turned  0.1 | suggestion     - mm | matched 0.913 looks right    worst target   1.9 mm | soft tissue True
+  p7 abdomen 20210526>20210802       25 mm off  applied           kept as placed True  shifted   0.0 mm turned  0.0 | suggestion  23.0 mm | matched 0.372 probably wrong worst target  26.0 mm | soft tissue False
+  p7 abdomen 20210526>20210802       25 mm off  suggestion taken  kept as placed False shifted   3.5 mm turned  0.1 | suggestion     - mm | matched 0.913 looks right    worst target   1.9 mm | soft tissue True
+  p7 abdomen 20210526>20211007       6 mm off   applied           kept as placed False shifted   5.2 mm turned  1.3 | suggestion     - mm | matched 0.823 looks right    worst target   6.1 mm | soft tissue True
+  p7 abdomen 20210526>20211007       12 mm off  applied           kept as placed True  shifted   0.0 mm turned  0.0 | suggestion  11.1 mm | matched 0.497 probably wrong worst target  38.3 mm | soft tissue False
+  p7 abdomen 20210526>20211007       12 mm off  suggestion taken  kept as placed False shifted   0.0 mm turned  0.0 | suggestion     - mm | matched 0.823 looks right    worst target   6.1 mm | soft tissue True
+  p7 abdomen 20210526>20211007       25 mm off  applied           kept as placed True  shifted   0.0 mm turned  0.0 | suggestion  23.9 mm | matched 0.369 probably wrong worst target  50.1 mm | soft tissue False
+  p7 abdomen 20210526>20211007       25 mm off  suggestion taken  kept as placed False shifted   0.0 mm turned  0.0 | suggestion     - mm | matched 0.823 looks right    worst target   6.1 mm | soft tissue True
+  p8 abdomen 20220825>20221012       6 mm off   applied           kept as placed False shifted   7.3 mm turned  0.2 | suggestion     - mm | matched 0.829 looks right    worst target   3.3 mm | soft tissue True
+  p8 abdomen 20220825>20221012       12 mm off  applied           kept as placed True  shifted   0.0 mm turned  0.0 | suggestion  10.0 mm | matched 0.568 probably wrong worst target  17.0 mm | soft tissue False
+  p8 abdomen 20220825>20221012       12 mm off  suggestion taken  kept as placed False shifted   2.9 mm turned  0.0 | suggestion     - mm | matched 0.829 looks right    worst target   3.3 mm | soft tissue True
+  p8 abdomen 20220825>20221012       25 mm off  applied           kept as placed True  shifted   0.0 mm turned  0.0 | suggestion  23.0 mm | matched 0.428 probably wrong worst target  28.6 mm | soft tissue False
+  p8 abdomen 20220825>20221012       25 mm off  suggestion taken  kept as placed False shifted   2.9 mm turned  0.2 | suggestion     - mm | matched 0.829 looks right    worst target   3.4 mm | soft tissue True
+  p8 abdomen 20220825>20221129       6 mm off   applied           kept as placed False shifted  11.6 mm turned  0.0 | suggestion     - mm | matched 0.809 looks right    worst target   2.5 mm | soft tissue True
+  p8 abdomen 20220825>20221129       12 mm off  applied           kept as placed True  shifted   0.0 mm turned  0.0 | suggestion  14.4 mm | matched 0.472 probably wrong worst target  13.2 mm | soft tissue False
+  p8 abdomen 20220825>20221129       12 mm off  suggestion taken  kept as placed False shifted   1.8 mm turned  0.0 | suggestion     - mm | matched 0.809 looks right    worst target   2.5 mm | soft tissue True
+  p8 abdomen 20220825>20221129       25 mm off  applied           kept as placed True  shifted   0.0 mm turned  0.0 | suggestion  25.2 mm | matched 0.391 probably wrong worst target  23.8 mm | soft tissue False
+  p8 abdomen 20220825>20221129       25 mm off  suggestion taken  kept as placed False shifted   1.8 mm turned  0.0 | suggestion     - mm | matched 0.809 looks right    worst target   2.5 mm | soft tissue True
+  p8 abdomen 20220825>20230117       6 mm off   applied           kept as placed False shifted   4.8 mm turned  5.8 | suggestion     - mm | matched 0.817 looks right    worst target   9.4 mm | soft tissue True
+  p8 abdomen 20220825>20230117       12 mm off  applied           kept as placed False shifted  10.4 mm turned  5.8 | suggestion     - mm | matched 0.817 looks right    worst target   9.4 mm | soft tissue True
+  p8 abdomen 20220825>20230117       25 mm off  applied           kept as placed True  shifted   0.0 mm turned  0.0 | suggestion  21.7 mm | matched 0.446 probably wrong worst target  29.0 mm | soft tissue False
+  p8 abdomen 20220825>20230117       25 mm off  suggestion taken  kept as placed False shifted   2.0 mm turned  0.0 | suggestion     - mm | matched 0.817 looks right    worst target   9.4 mm | soft tissue True
+  p12 thorax 20190415>20190703       6 mm off   applied           kept as placed False shifted  10.5 mm turned  0.0 | suggestion     - mm | matched 0.900 looks right    worst target   0.9 mm | soft tissue True
+  p12 thorax 20190415>20190703       12 mm off  applied           kept as placed True  shifted   0.0 mm turned  0.0 | suggestion  14.1 mm | matched 0.633 probably wrong worst target  13.7 mm | soft tissue False
+  p12 thorax 20190415>20190703       12 mm off  suggestion taken  kept as placed False shifted   2.3 mm turned  0.0 | suggestion     - mm | matched 0.900 looks right    worst target   0.9 mm | soft tissue True
+  p12 thorax 20190415>20190703       25 mm off  applied           kept as placed True  shifted   0.0 mm turned  0.0 | suggestion  26.8 mm | matched 0.511 probably wrong worst target  26.3 mm | soft tissue False
+  p12 thorax 20190415>20190703       25 mm off  suggestion taken  kept as placed False shifted   2.3 mm turned  0.0 | suggestion     - mm | matched 0.900 looks right    worst target   0.9 mm | soft tissue True
+  p12 thorax 20190415>20191030       6 mm off   applied           kept as placed False shifted   9.8 mm turned  0.0 | suggestion     - mm | matched 0.902 looks right    worst target   5.2 mm | soft tissue True
+  p12 thorax 20190415>20191030       12 mm off  applied           kept as placed True  shifted   0.0 mm turned  0.0 | suggestion  13.1 mm | matched 0.634 probably wrong worst target  20.2 mm | soft tissue False
+  p12 thorax 20190415>20191030       12 mm off  suggestion taken  kept as placed False shifted   2.6 mm turned  0.0 | suggestion     - mm | matched 0.902 looks right    worst target   5.2 mm | soft tissue True
+  p12 thorax 20190415>20191030       25 mm off  applied           kept as placed True  shifted   0.0 mm turned  0.0 | suggestion  26.0 mm | matched 0.522 probably wrong worst target  33.3 mm | soft tissue False
+  p12 thorax 20190415>20191030       25 mm off  suggestion taken  kept as placed False shifted   2.6 mm turned  0.0 | suggestion     - mm | matched 0.902 looks right    worst target   5.2 mm | soft tissue True
+  p16 thorax 20230612>20230808       6 mm off   applied           kept as placed False shifted   6.4 mm turned  0.0 | suggestion     - mm | matched 0.751 looks right    worst target   4.7 mm | soft tissue True
+  p16 thorax 20230612>20230808       12 mm off  applied           kept as placed True  shifted   0.0 mm turned  0.0 | suggestion  11.5 mm | matched 0.530 probably wrong worst target  13.9 mm | soft tissue False
+  p16 thorax 20230612>20230808       12 mm off  suggestion taken  kept as placed False shifted   0.8 mm turned  0.0 | suggestion     - mm | matched 0.751 looks right    worst target   4.7 mm | soft tissue True
+  p16 thorax 20230612>20230808       25 mm off  applied           kept as placed True  shifted   0.0 mm turned  0.0 | suggestion  24.3 mm | matched 0.448 probably wrong worst target  27.1 mm | soft tissue False
+  p16 thorax 20230612>20230808       25 mm off  suggestion taken  kept as placed False shifted   0.8 mm turned  0.0 | suggestion     - mm | matched 0.751 looks right    worst target   4.7 mm | soft tissue True
+  p16 thorax 20230612>20230914       6 mm off   applied           kept as placed False shifted   6.8 mm turned  0.0 | suggestion     - mm | matched 0.757 looks right    worst target   5.7 mm | soft tissue True
+  p16 thorax 20230612>20230914       12 mm off  applied           kept as placed True  shifted   0.0 mm turned  0.0 | suggestion  11.2 mm | matched 0.545 probably wrong worst target  14.9 mm | soft tissue False
+  p16 thorax 20230612>20230914       12 mm off  suggestion taken  kept as placed False shifted   1.5 mm turned  0.0 | suggestion     - mm | matched 0.757 looks right    worst target   5.7 mm | soft tissue True
+  p16 thorax 20230612>20230914       25 mm off  applied           kept as placed True  shifted   0.0 mm turned  0.0 | suggestion  23.9 mm | matched 0.449 probably wrong worst target  28.1 mm | soft tissue False
+  p16 thorax 20230612>20230914       25 mm off  suggestion taken  kept as placed False shifted   1.6 mm turned  0.0 | suggestion     - mm | matched 0.757 looks right    worst target   5.7 mm | soft tissue True
+  p22 abdomen 20201029>20210112      6 mm off   applied           kept as placed False shifted   7.7 mm turned  1.6 | suggestion     - mm | matched 0.878 looks right    worst target   3.5 mm | soft tissue True
+  p22 abdomen 20201029>20210112      12 mm off  applied           kept as placed True  shifted   0.0 mm turned  0.0 | suggestion  11.3 mm | matched 0.604 probably wrong worst target  17.3 mm | soft tissue False
+  p22 abdomen 20201029>20210112      12 mm off  suggestion taken  kept as placed False shifted   1.9 mm turned  0.0 | suggestion     - mm | matched 0.878 looks right    worst target   3.5 mm | soft tissue True
+  p22 abdomen 20201029>20210112      25 mm off  applied           kept as placed True  shifted   0.0 mm turned  0.0 | suggestion  24.4 mm | matched 0.431 probably wrong worst target  30.4 mm | soft tissue False
+  p22 abdomen 20201029>20210112      25 mm off  suggestion taken  kept as placed False shifted   1.9 mm turned  0.0 | suggestion     - mm | matched 0.878 looks right    worst target   3.5 mm | soft tissue True
+  p22 abdomen 20201029>20210317      6 mm off   applied           kept as placed False shifted   8.7 mm turned  0.7 | suggestion     - mm | matched 0.914 looks right    worst target   7.6 mm | soft tissue True
+  p22 abdomen 20201029>20210317      12 mm off  applied           kept as placed True  shifted   0.0 mm turned  0.0 | suggestion  13.5 mm | matched 0.502 probably wrong worst target  22.8 mm | soft tissue False
+  p22 abdomen 20201029>20210317      12 mm off  suggestion taken  kept as placed False shifted   1.1 mm turned  0.0 | suggestion     - mm | matched 0.914 looks right    worst target   7.6 mm | soft tissue True
+  p22 abdomen 20201029>20210317      25 mm off  applied           kept as placed True  shifted   0.0 mm turned  0.0 | suggestion  26.3 mm | matched 0.383 probably wrong worst target  34.4 mm | soft tissue False
+  p22 abdomen 20201029>20210317      25 mm off  suggestion taken  kept as placed False shifted   1.1 mm turned  0.0 | suggestion     - mm | matched 0.914 looks right    worst target   7.6 mm | soft tissue True
+  p23 abdomen 20210729>20211103      6 mm off   applied           kept as placed False shifted   7.7 mm turned  1.0 | suggestion     - mm | matched 0.906 looks right    worst target   4.0 mm | soft tissue True
+  p23 abdomen 20210729>20211103      12 mm off  applied           kept as placed True  shifted   0.0 mm turned  0.0 | suggestion  12.5 mm | matched 0.588 probably wrong worst target  10.8 mm | soft tissue False
+  p23 abdomen 20210729>20211103      12 mm off  suggestion taken  kept as placed False shifted   1.0 mm turned  0.0 | suggestion     - mm | matched 0.906 looks right    worst target   4.0 mm | soft tissue True
+  p23 abdomen 20210729>20211103      25 mm off  applied           kept as placed True  shifted   0.0 mm turned  0.0 | suggestion  25.4 mm | matched 0.432 probably wrong worst target  24.0 mm | soft tissue False
+  p23 abdomen 20210729>20211103      25 mm off  suggestion taken  kept as placed False shifted   1.0 mm turned  0.0 | suggestion     - mm | matched 0.906 looks right    worst target   4.0 mm | soft tissue True
+  p23 abdomen 20210729>20211207      6 mm off   applied           kept as placed False shifted   6.4 mm turned  1.7 | suggestion     - mm | matched 0.929 looks right    worst target   6.4 mm | soft tissue True
+  p23 abdomen 20210729>20211207      12 mm off  applied           kept as placed True  shifted   0.0 mm turned  0.0 | suggestion  11.3 mm | matched 0.647 probably wrong worst target  15.1 mm | soft tissue False (within run-to-run noise of a limit)
+  p23 abdomen 20210729>20211207      12 mm off  suggestion taken  kept as placed False shifted   0.8 mm turned  0.0 | suggestion     - mm | matched 0.929 looks right    worst target   6.4 mm | soft tissue True
+  p23 abdomen 20210729>20211207      25 mm off  applied           kept as placed True  shifted   0.0 mm turned  0.0 | suggestion  24.1 mm | matched 0.452 probably wrong worst target  28.1 mm | soft tissue False
+  p23 abdomen 20210729>20211207      25 mm off  suggestion taken  kept as placed False shifted   0.8 mm turned  0.0 | suggestion     - mm | matched 0.929 looks right    worst target   6.4 mm | soft tissue True
+PASS  placed 6 mm off: all targets within 15 mm: 13 of 13
+
+PASS  placed 6 mm off: called lined up in at least 6 of 7: 13 of 13
+
+PASS  placed 25 mm off: kept exactly: 13 of 13
+
+PASS  placed 25 mm off: called probably not lined up: 13 of 13
+
+PASS  placed 25 mm off: a suggestion is offered: 13 of 13
+
+PASS  after taking a suggestion: all targets within 15 mm: 25 of 25
+
+PASS  after taking a suggestion: no further suggestion: 25 of 25
+
+  (no line fixed for 12 mm off: adjusted 1, kept exactly 12 of 13)
+
+== what the soft-tissue step does to the shared skeleton
+  p7 abdomen 20210526>20210802       normal                       least-moving quarter   3.1 mm, median   5.2 mm, worst target 2.0 mm
+  p7 abdomen 20210526>20210802       undoing 12 mm                least-moving quarter   9.8 mm, median  15.0 mm, worst target 1.8 mm
+  p7 abdomen 20210526>20210802       undoing 25 mm                least-moving quarter  20.5 mm, median  25.1 mm, worst target 1.9 mm
+  p7 abdomen 20210526>20211007       normal                       least-moving quarter   0.0 mm, median   0.9 mm, worst target 6.1 mm
+  p7 abdomen 20210526>20211007       undoing 12 mm                least-moving quarter  10.8 mm, median  19.4 mm, worst target 4.3 mm
+  p7 abdomen 20210526>20211007       undoing 25 mm                least-moving quarter  23.1 mm, median  25.3 mm, worst target 8.8 mm
+  p8 abdomen 20220825>20221012       normal                       least-moving quarter   2.8 mm, median   4.0 mm, worst target 3.3 mm
+  p8 abdomen 20220825>20221012       undoing 12 mm                least-moving quarter   7.2 mm, median   8.8 mm, worst target 4.7 mm
+  p8 abdomen 20220825>20221012       undoing 25 mm                least-moving quarter  15.9 mm, median  18.5 mm, worst target 10.3 mm
+  p8 abdomen 20220825>20221129       normal                       least-moving quarter   1.8 mm, median   3.0 mm, worst target 2.5 mm
+  p8 abdomen 20220825>20221129       undoing 12 mm                least-moving quarter  10.2 mm, median  12.0 mm, worst target 2.9 mm
+  p8 abdomen 20220825>20221129       undoing 25 mm                least-moving quarter  16.3 mm, median  20.5 mm, worst target 10.4 mm
+  p8 abdomen 20220825>20230117       normal                       least-moving quarter   1.9 mm, median   2.7 mm, worst target 9.4 mm
+  p8 abdomen 20220825>20230117       undoing 12 mm                least-moving quarter   7.0 mm, median   9.1 mm, worst target 10.5 mm
+  p8 abdomen 20220825>20230117       undoing 25 mm                least-moving quarter  13.0 mm, median  16.7 mm, worst target 14.1 mm
+  p12 thorax 20190415>20190703       normal                       least-moving quarter   2.2 mm, median   4.0 mm, worst target 0.9 mm
+  p12 thorax 20190415>20190703       undoing 12 mm                least-moving quarter   8.1 mm, median  11.7 mm, worst target 2.6 mm
+  p12 thorax 20190415>20190703       undoing 25 mm                least-moving quarter  18.4 mm, median  22.9 mm, worst target 6.3 mm
+  p12 thorax 20190415>20191030       normal                       least-moving quarter   2.5 mm, median   3.8 mm, worst target 5.2 mm
+  p12 thorax 20190415>20191030       undoing 12 mm                least-moving quarter   9.4 mm, median  11.5 mm, worst target 6.1 mm
+  p12 thorax 20190415>20191030       undoing 25 mm                least-moving quarter  20.6 mm, median  23.1 mm, worst target 7.7 mm
+  p16 thorax 20230612>20230808       normal                       least-moving quarter   0.8 mm, median   1.3 mm, worst target 4.7 mm
+  p16 thorax 20230612>20230808       undoing 12 mm                least-moving quarter   8.9 mm, median  10.1 mm, worst target 5.1 mm
+  p16 thorax 20230612>20230808       undoing 25 mm                least-moving quarter  17.0 mm, median  20.9 mm, worst target 6.2 mm
+  p16 thorax 20230612>20230914       normal                       least-moving quarter   1.5 mm, median   2.2 mm, worst target 5.7 mm
+  p16 thorax 20230612>20230914       undoing 12 mm                least-moving quarter   8.9 mm, median  10.0 mm, worst target 6.8 mm
+  p16 thorax 20230612>20230914       undoing 25 mm                least-moving quarter  14.2 mm, median  18.4 mm, worst target 13.3 mm
+  p22 abdomen 20201029>20210112      normal                       least-moving quarter   1.9 mm, median   2.8 mm, worst target 3.5 mm
+  p22 abdomen 20201029>20210112      undoing 12 mm                least-moving quarter   8.9 mm, median  10.1 mm, worst target 4.5 mm
+  p22 abdomen 20201029>20210112      undoing 25 mm                least-moving quarter  21.2 mm, median  22.4 mm, worst target 6.3 mm
+  p22 abdomen 20201029>20210317      normal                       least-moving quarter   1.1 mm, median   1.9 mm, worst target 7.6 mm
+  p22 abdomen 20201029>20210317      undoing 12 mm                least-moving quarter  12.5 mm, median  13.6 mm, worst target 8.2 mm
+  p22 abdomen 20201029>20210317      undoing 25 mm                least-moving quarter  24.4 mm, median  25.6 mm, worst target 9.8 mm
+  p23 abdomen 20210729>20211103      normal                       least-moving quarter   1.0 mm, median   1.9 mm, worst target 4.0 mm
+  p23 abdomen 20210729>20211103      undoing 12 mm                least-moving quarter  10.9 mm, median  11.7 mm, worst target 6.1 mm
+  p23 abdomen 20210729>20211103      undoing 25 mm                least-moving quarter  22.3 mm, median  23.8 mm, worst target 10.9 mm
+  p23 abdomen 20210729>20211207      normal                       least-moving quarter   0.8 mm, median   1.1 mm, worst target 6.4 mm
+  p23 abdomen 20210729>20211207      undoing 12 mm                least-moving quarter   8.9 mm, median  11.3 mm, worst target 8.6 mm
+  p23 abdomen 20210729>20211207      undoing 25 mm                least-moving quarter  21.3 mm, median  23.1 mm, worst target 11.0 mm
+PASS  normal use stays under 5.0 mm: 13 of 13; highest 3.1
+
+PASS  'undoing 12 mm' exceeds 5.0 mm: 13 of 13; lowest 7.0
+
+14 of 14 lines passed; failed: none

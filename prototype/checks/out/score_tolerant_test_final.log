@@ -1,0 +1,11 @@
+3 abdomen 20210615 20210825 | aligned: strict 0.78 near 3 mm 0.909 near 6 mm 0.938 | above 300 HU: 0.787 0.937 0.975 | bone with nothing within 6 mm: baseline 0.107 follow-up 0.015 | targets 3 max 4.8
+3 abdomen 20210615 20211027 | aligned: strict 0.78 near 3 mm 0.904 near 6 mm 0.933 | above 300 HU: 0.798 0.938 0.968 | bone with nothing within 6 mm: baseline 0.105 follow-up 0.027 | targets 3 max 6.6
+13 abdomen 20210610 20210819 | aligned: strict 0.794 near 3 mm 0.918 near 6 mm 0.939 | above 300 HU: 0.817 0.958 0.983 | bone with nothing within 6 mm: baseline 0.109 follow-up 0.007 | targets 2 max 7.2
+13 abdomen 20210610 20211021 | aligned: strict 0.798 near 3 mm 0.905 near 6 mm 0.918 | above 300 HU: 0.831 0.963 0.986 | bone with nothing within 6 mm: baseline 0.151 follow-up 0.001 | targets 2 max 8.7
+15 abdomen 20200113 20200210 | aligned: strict 0.876 near 3 mm 0.969 near 6 mm 0.974 | above 300 HU: 0.876 0.99 0.997 | bone with nothing within 6 mm: baseline 0.05 follow-up 0.002 | targets 0 max -
+15 abdomen 20200113 20200401 | aligned: strict 0.825 near 3 mm 0.921 near 6 mm 0.944 | above 300 HU: 0.864 0.981 0.995 | bone with nothing within 6 mm: baseline 0.103 follow-up 0.002 | targets 0 max -
+28 abdomen 20210514 20210719 | aligned: strict 0.801 near 3 mm 0.907 near 6 mm 0.93 | above 300 HU: 0.797 0.965 0.987 | bone with nothing within 6 mm: baseline 0.102 follow-up 0.038 | targets 0 max -
+28 thorax 20210514 20210719 | aligned: strict 0.546 near 3 mm 0.777 near 6 mm 0.856 | above 300 HU: 0.442 0.735 0.863 | bone with nothing within 6 mm: baseline 0.241 follow-up 0.025 | targets 0 max -
+30 thorax 20230321 20230522 | aligned: strict 0.489 near 3 mm 0.771 near 6 mm 0.865 | above 300 HU: 0.277 0.585 0.76 | bone with nothing within 6 mm: baseline 0.207 follow-up 0.051 | targets 2 max 1.6
+30 thorax 20230321 20230720 | aligned: strict 0.484 near 3 mm 0.763 near 6 mm 0.862 | above 300 HU: 0.338 0.651 0.809 | bone with nothing within 6 mm: baseline 0.221 follow-up 0.039 | targets 2 max 2.5
+35 abdomen 20210707 20210913 | aligned: strict 0.78 near 3 mm 0.927 near 6 mm 0.95 | above 300 HU: 0.774 0.941 0.978 | bone with nothing within 6 mm: baseline 0.089 follow-up 0.009 | targets 3 max 6.6

@@ -1,0 +1,4 @@
+# Environment of workers/ts_worker.py (Python 3.12): TotalSegmentator, Apache-2.0.
+# It cannot share an environment with SegVol (different torch and MONAI versions).
+totalsegmentator==2.18.0
+torch==2.16.0

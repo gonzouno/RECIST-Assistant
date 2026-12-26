@@ -1,0 +1,14 @@
+# settings of one machine (copy config.example.json)
+config.json
+# what an installation adds: environments, model weights, cases with scans
+.venv*/
+envs/
+models/
+cases/
+# the challenge's dataset and the test files made from it (DEPLOY.md, section 12); may be a link
+/data
+# Python
+__pycache__/
+*.pyc
+# pictures and reports the browser checks write
+checks/out/ui/

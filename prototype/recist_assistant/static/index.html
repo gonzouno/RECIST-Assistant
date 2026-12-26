@@ -1,0 +1,1648 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RECIST 1.1 assistant</title>
+<style>
+  :root { color-scheme:dark; --bg:#14171c; --panel:#1d2229; --line:#2f3743; --text:#e6e9ee; --dim:#9aa4b2; --accent:#4da3ff; --on-accent:#000; --warn:#ff8c00; --bad:#ff4646; --ok:#3ecf8e; --target:#ffd60a; --on-target:#14171c;
+          --field:#262d37; --sel:#2a3a52; --active:#46566b; --flash:#33506e; --mixed:#c58cff; --hand:#ffd9f4; --info:#cfd6df;
+          --banner-bg:#5a1c1c; --banner-fg:#ffd7d7; --warnbar-bg:#3a2d12; --warnbar-fg:#ffe2a8; --badbar-bg:#4a1c1c; --badbar-fg:#ffd7d7;
+          --stage-note:#ffd60a; --stage-dim:#9aa4b2; }   /* the last two are for texts on the black of a scan picture: the same in both themes */
+  :root[data-theme="light"] { color-scheme:light; --bg:#f3f5f8; --panel:#e6eaef; --line:#bcc5d0; --text:#18202b; --dim:#4d5868; --accent:#0f58ad; --on-accent:#fff; --warn:#874300; --bad:#b3201f; --ok:#086339; --target:#735700; --on-target:#fff;
+          --field:#ffffff; --sel:#cfe2fa; --active:#6f8098; --flash:#b9d6f7; --mixed:#7a3fc4; --hand:#9c1474; --info:#3c4757;
+          --banner-bg:#fbdede; --banner-fg:#8a1c1c; --warnbar-bg:#fff0c9; --warnbar-fg:#6b4a00; --badbar-bg:#fbdede; --badbar-fg:#8a1c1c; }
+  * { box-sizing: border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; background:var(--bg); color:var(--text); font:13px/1.35 system-ui, sans-serif; overflow:hidden; }
+  header { display:flex; gap:10px; align-items:center; padding:6px 12px; background:var(--panel); border-bottom:1px solid var(--line); height:40px; }
+  header h1 { font-size:15px; margin:0; white-space:nowrap; }
+  .banner { background:var(--banner-bg); color:var(--banner-fg); padding:3px 10px; border-radius:3px; font-weight:600; white-space:nowrap; }
+  select, input, button { background:var(--field); color:var(--text); border:1px solid var(--line); border-radius:3px; padding:3px 7px; font:inherit; }
+  input[type=checkbox], input[type=range] { padding:0; }
+  button { cursor:pointer; white-space:nowrap; } button:hover:not(:disabled) { border-color:var(--accent); } button.on { background:var(--accent); color:var(--on-accent); font-weight:600; }
+  button:disabled, select:disabled, input:disabled { opacity:.45; cursor:default; }
+  #caseSel { max-width:420px; }
+  #newType, #selType { max-width:11.5em; } #newOrgan { width:7em; } #selOrgan { width:7.5em; } #newGroup { margin-left:8px; }   /* room for longer words in other languages without pushing the toolbar onto a second row */
+  #job { display:flex; gap:6px; align-items:center; color:var(--target); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #job.err { color:var(--bad); }
+  .spin { width:12px; height:12px; border:2px solid var(--line); border-top-color:var(--target); border-radius:50%; animation:spin .8s linear infinite; flex:none; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  main { display:flex; height:calc(100vh - 40px); }
+  #views { flex:1 1 auto; display:flex; flex-direction:column; min-width:0; }
+  #toolbar { display:flex; gap:8px; align-items:center; padding:5px 10px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  #msg { color:var(--warn); min-height:1.2em; }
+  #panes { flex:1; display:flex; gap:4px; padding:4px; min-height:0; }
+  .pane { flex:1; min-width:0; display:flex; flex-direction:column; background:#000; border:1px solid var(--line); }
+  .pane.active { border-color:var(--active); }
+  .phead { display:flex; gap:8px; align-items:center; padding:3px 6px; background:var(--panel); min-height:32px; flex-wrap:wrap; }
+  .ptitle { font-size:14px; }
+  .pname { color:var(--dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:220px; }
+  .grow { flex:1; }
+  .linkctl { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; } .avright { display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; } .avright .legend { padding-left:0; background:none; }
+  .seg { display:inline-flex; } .seg button { border-radius:0; margin-left:-1px; } .seg button:first-child { border-radius:3px 0 0 3px; margin-left:0; } .seg button:last-child { border-radius:0 3px 3px 0; }
+  .ovl { display:inline-flex; gap:6px; align-items:center; border:1px solid var(--line); border-radius:4px; padding:2px 4px 2px 8px; }
+  .ovl.live { border-color:var(--accent); }
+  .legend { display:flex; gap:12px; align-items:center; padding:2px 8px 4px; background:var(--panel); color:var(--dim); flex-wrap:wrap; }
+  .sw { display:inline-block; width:11px; height:11px; border-radius:2px; margin-right:4px; vertical-align:-1px; outline:1px solid var(--line); }
+  #scanKey { border-bottom:1px solid var(--line); padding:3px 10px; gap:14px; font-size:12px; } #scanKey .keyhead { color:var(--text); } #scanKey .keysep { width:1px; height:12px; background:var(--line); }
+  .sw.ring { background:#000; border:2px solid; box-sizing:border-box; } .sw.bar { height:3px; width:16px; border-radius:0; vertical-align:3px; outline:3px solid #000; margin:0 7px 0 3px; } .sw.cross { width:auto; height:auto; color:#35e0ff; font-weight:700; background:#000; padding:0 3px; line-height:13px; vertical-align:0; }
+  body.on-align #scanKey { display:none; }
+  .chip { border-color:var(--accent); color:var(--accent); }
+  .stage { flex:1; position:relative; display:flex; align-items:center; justify-content:center; min-height:0; overflow:hidden; }
+  .stage canvas { display:block; cursor:grab; }
+  .pane.tool canvas { cursor:crosshair; }
+  .stage.drop { outline:2px dashed var(--accent); outline-offset:-6px; }
+  .wait { position:absolute; right:8px; top:6px; color:var(--stage-note); text-shadow:0 0 3px #000; pointer-events:none; }
+  .fitsw { position:absolute; left:8px; top:6px; z-index:2; background:rgba(16,21,28,.9); border-radius:3px; } .fitsw[hidden] { display:none; } .fitsw ~ .prog { top:38px; }
+  .fitnote { position:absolute; left:50%; transform:translateX(-50%); bottom:8px; padding:3px 10px; border-radius:3px; background:rgba(0,0,0,.72); color:var(--stage-note); border:1px solid var(--stage-note); pointer-events:none; white-space:nowrap; }
+  .prog { position:absolute; left:8px; top:6px; color:var(--stage-dim); text-shadow:0 0 3px #000; pointer-events:none; }
+  .loader { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(440px, 92%); background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px 16px; box-shadow:0 6px 30px #000a; z-index:2; }
+  .loader .ltitle { font-size:15px; font-weight:600; margin-bottom:8px; }
+  .loader input[type=text] { flex:1; min-width:0; }
+  .lstatus { color:var(--target); min-height:1.3em; margin-top:6px; } .lstatus.err { color:var(--bad); }
+  .pfoot { display:flex; gap:8px; align-items:center; padding:2px 6px; background:var(--panel); min-height:24px; }
+  .pfoot input[type=range] { flex:1; min-width:60px; accent-color:var(--accent); }
+  .info { color:var(--info); white-space:nowrap; font-variant-numeric:tabular-nums; }
+  #side { width:580px; flex:0 0 580px; border-left:1px solid var(--line); background:var(--panel); display:flex; flex-direction:column; min-height:0; }
+  #side section { padding:8px 10px; border-bottom:1px solid var(--line); }
+  #side h2 { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--dim); margin:0 0 5px; }
+  #lesions { flex:1; overflow:auto; padding:0 !important; min-height:120px; }
+  table { border-collapse:collapse; width:100%; }
+  th, td { padding:3px 5px; text-align:left; border-bottom:1px solid var(--line); white-space:nowrap; }
+  td.organ { white-space:normal; }   /* the one cell that holds typed text: a long organ name wraps inside it instead of pushing the list out of the panel */
+  th { position:sticky; top:0; background:var(--panel); color:var(--dim); font-weight:600; font-size:12px; white-space:normal; vertical-align:bottom; line-height:1.15; } th.num { text-align:right; }
+  tr.sel { background:var(--sel); } tbody tr { cursor:pointer; }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .proposed { color:var(--warn); font-style:italic; white-space:nowrap; } .proposed::after { content:" ?"; }
+  #category .catcode { font-weight:700; } #category .catname { font-size:15px; font-weight:600; margin-left:10px; } #category .catnote { font-size:12px; font-weight:400; margin-left:10px; color:var(--dim); }
+  #help { white-space:pre-line; }
+  .hand { white-space:nowrap; color:var(--hand); border-bottom:1px dotted #ff3cc8; } .hand::after { content:" \270E"; color:#ff3cc8; }
+  .pill { padding:0 7px; border-radius:8px; font-size:11px; border:1px solid currentColor; margin-left:6px; }
+  .m-matched { color:var(--ok); } .m-new { color:var(--bad); } .m-check { color:var(--warn); } .m-notfound { color:var(--dim); } .m-split, .m-merged, .m-complex { color:var(--mixed); }
+  .lv-ok { color:var(--ok); } .lv-note { color:var(--target); } .lv-warning { color:var(--bad); }
+  #category { font-size:22px; font-weight:700; }
+  .row { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-top:5px; }
+  .dim { color:var(--dim); }
+  details summary { cursor:pointer; font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--dim); }
+  details summary .pill { text-transform:none; letter-spacing:0; }
+  details > div { margin-top:4px; }
+  .flash { animation:flash 1.6s ease-out; } @keyframes flash { from { background:var(--flash); } to { background:transparent; } }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; background:currentColor; }
+  #compatBadge { cursor:pointer; font-size:12px; font-weight:600; padding:1px 9px; border-radius:9px; }
+  #compatSkipped { text-transform:none; letter-spacing:0; margin-left:8px; font-size:12px; color:var(--dim); }
+  #compatBadge.lv-note { background:rgba(255,214,10,.14); } #compatBadge.lv-warning { background:rgba(255,70,70,.16); } #compatBadge.lv-ok { background:rgba(62,207,142,.12); }
+  .cf { padding:2px 0; } .cf b { font-weight:600; }
+  .cf-warning, .cf-note { border-left:3px solid var(--target); padding:3px 0 3px 8px; margin:5px 0; border-radius:2px; } .cf-warning { border-left-color:var(--bad); }
+  .cftag { display:inline-block; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; padding:0 6px; border-radius:3px; margin-right:7px; background:var(--target); color:var(--on-target); vertical-align:1px; }
+  .cf-warning .cftag { background:var(--bad); color:#fff; }
+  .cfwhy { color:var(--dim); font-size:12px; margin-top:1px; }
+  body.on-align .cflink { display:none; }   /* already there */
+  .cflink { background:none; border:none; padding:0; margin-left:6px; color:var(--accent); font:inherit; cursor:pointer; text-decoration:underline; }
+  .cffine { margin-top:6px; } .cffine summary { font-size:11px; } .cffine .cfnames { text-transform:none; letter-spacing:0; font-size:12px; } .cffine[open] .cfnames { display:none; }
+  .cf-ok, .cf-unchecked { color:var(--dim); font-size:12px; } .cf-ok b, .cf-unchecked b { color:var(--text); font-weight:500; }
+  .cf-unchecked .dot { background:none; border:1px solid var(--dim); width:6px; height:6px; }
+  @keyframes cfflash { from { background:rgba(255,214,10,.38); } to { background:transparent; } } .cf.flash { animation:cfflash 1.6s ease-out; }
+  button.primary { background:var(--accent); color:var(--on-accent); font-weight:600; border-color:var(--accent); }
+  #alignBar { display:flex; gap:10px; align-items:center; padding:5px 10px; border-bottom:1px solid var(--line); background:var(--warnbar-bg); color:var(--warnbar-fg); }
+  #alignBar.bad { background:var(--badbar-bg); color:var(--badbar-fg); }
+  #tabs { display:flex; gap:4px; padding:6px 10px 0; border-bottom:1px solid var(--line); background:var(--panel); }
+  button.tab { display:flex; align-items:center; border-radius:5px 5px 0 0; border-color:transparent; background:transparent; color:var(--dim); padding:5px 16px; font-size:13px; margin-bottom:-1px; }
+  #tabs button.step { margin-bottom:5px; padding:3px 12px; }
+  button.tab.on { background:var(--bg); color:var(--text); font-weight:600; border-color:var(--line); border-bottom-color:var(--bg); }
+  #alignView { flex:1; display:flex; flex-direction:column; min-height:0; padding:10px 14px; gap:8px; }
+  .avhead { display:flex; flex-direction:column; gap:6px; } .avhead > .grow { display:none; }
+  #avVerdict { font-size:17px; } #avVerdict b { font-weight:600; }
+  #avLegend { background:none; padding:0; color:var(--text); }
+  .avpics { flex:1; display:flex; gap:14px; min-height:0; position:relative; }
+  .avpic { flex:1; min-width:0; display:flex; flex-direction:column; }
+  .avcap { color:var(--dim); padding:0 0 3px; }
+  .avstage { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; background:#000; border:1px solid var(--line); overflow:hidden; }
+  .avstage canvas { display:block; cursor:grab; } .avstage canvas.moving { cursor:grabbing; }
+  .avbusy { position:absolute; inset:0; display:flex; gap:8px; align-items:center; justify-content:center; background:#000b; font-size:15px; color:var(--stage-note); z-index:2; }
+  .avfoot { display:flex; gap:8px; align-items:center; flex-wrap:wrap; min-height:30px; }   /* what was done or can be done, right under the verdict */
+  #avHow { font-size:14px; }
+  #avMsg { color:var(--warn); }
+</style>
+</head>
+<body>
+<header>
+  <h1 data-t="app.title">RECIST 1.1 assistant</h1>
+  <select id="caseSel"></select>
+  <button id="btnNew" data-t="ui.new_case">New case</button>
+  <button id="btnDelCase" data-t="ui.delete_case" hidden>Delete case</button>
+  <span class="banner" data-t="app.draft_banner">DRAFT for physician review. Not a diagnosis.</span>
+  <span id="job"></span>
+  <span class="grow"></span>
+  <span class="seg" id="themeSw" data-tt="ui.theme_tip"><button data-theme="dark" data-t="ui.theme_dark">Dark</button><button data-theme="light" data-t="ui.theme_light">Light</button></span>
+  <select id="langSel" data-tt="ui.language"></select>
+</header>
+<main>
+  <div id="views">
+    <div id="tabs">
+      <button class="tab on" id="tabScans" data-t="tab.scans">Scans</button>
+      <button class="tab" id="tabAlign"><span data-t="tab.align">Alignment</span><span id="alignBadge" class="pill"></span></button>
+      <span class="grow"></span>
+      <button id="btnUndoStep" class="step" data-t="ui.undo" disabled>Undo</button>
+      <button id="btnRedoStep" class="step" data-t="ui.redo_step" disabled>Redo</button>
+    </div>
+    <div id="toolbar">
+      <span data-t="ui.window" data-tt="ui.window_tip">Brightness</span>
+      <select id="winSel" data-tt="ui.window_tip"><option value="soft" data-t="win.soft">soft tissue</option><option value="liver" data-t="win.liver">liver</option><option value="lung" data-t="win.lung">lung</option><option value="bone" data-t="win.bone">bone</option><option value="custom" data-t="ui.custom" hidden>custom</option></select>
+      <button id="btnOutlines" class="on" data-t="ui.outlines">Outlines</button>
+      <span class="linkctl"><span data-t="ui.link">Scroll together</span><span class="seg linkseg"><button data-link="off" data-t="ui.link_off" data-tt="ui.link_off_tip">Off</button><button data-link="soft" data-t="ui.link_soft" data-tt="ui.link_soft_tip">Soft tissue</button><button data-link="bones" data-t="ui.link_bones" data-tt="ui.link_bones_tip">Bones</button></span></span>
+      <span class="linkctl"><span data-t="ui.zoom">Zoom</span><span class="seg"><button id="btnZoomOut" data-tt="ui.zoom_out">&minus;</button><button id="btnZoomIn" data-tt="ui.zoom_in">+</button></span></span><button id="btnReset" data-t="ui.reset_view" data-tt="ui.reset_view_tip">Reset view</button>
+      <span class="linkctl" id="newGroup"><span data-t="ui.new_lesion">New lesion:</span>
+      <button id="btnDraw" data-t="ui.draw_box" data-tt="ui.draw_box_tip">Draw box</button>
+      <button id="btnMeasure" data-t="ui.ruler" data-tt="ui.ruler_tip">Ruler</button>
+      <select id="newType" data-tt="ui.type_tip"><option value="non-node" data-t="ui.non_node">non-node</option><option value="node" data-t="ui.node">node</option></select>
+      <input id="newOrgan" size="10" data-tp="ui.organ" value=""></span>
+      <span id="msg"></span>
+    </div>
+    <div id="alignBar" hidden><span id="alignBarText"></span><button id="alignBarBtn" data-t="al.open">Open Alignment</button></div>
+    <div id="scanKey" class="legend">
+      <span class="keyhead" data-t="key.head"></span>
+      <span><span class="sw ring" style="border-color:rgb(255,214,10)"></span><span data-t="key.target"></span></span>
+      <span><span class="sw ring" style="border-color:rgb(0,200,255)"></span><span data-t="key.other"></span></span>
+      <span><span class="sw ring" style="border-color:rgb(255,140,0)"></span><span data-t="key.check"></span></span>
+      <span><span class="sw ring" style="border-color:rgb(255,70,70)"></span><span data-t="key.new"></span></span>
+      <span><span class="sw ring" style="border-color:rgb(60,255,150)"></span><span data-t="key.selected"></span></span>
+      <span class="keysep"></span>
+      <span><span class="sw bar" style="background:#ff3cc8"></span><span data-t="key.long"></span></span>
+      <span><span class="sw bar" style="background:#78ff78"></span><span data-t="key.short"></span></span>
+      <span><span class="sw cross">+</span><span data-t="key.cross"></span></span>
+    </div>
+    <div id="panes"><div class="pane" id="pane_baseline"></div><div class="pane" id="pane_followup"></div></div>
+    <div id="alignView" hidden>
+      <div class="avhead">
+        <div><div id="avVerdict"></div><div id="avDetail" class="dim"></div></div>
+        <span class="grow"></span>
+        <div class="avright"><div class="legend" id="avLegend">
+          <span><span class="sw" style="background:#ff40ff"></span><span data-t="al.legend_base"></span></span>
+          <span><span class="sw" style="background:#40ff40"></span><span data-t="al.legend_fu"></span></span>
+          <span><span class="sw" style="background:#ffffff"></span><span data-t="al.legend_both"></span></span>
+          <span><span class="sw" style="background:linear-gradient(#ff7dff 0 45%, transparent 45% 55%, #6dff6d 55%); height:8px"></span><span data-t="al.legend_line"></span></span>
+        </div><span class="linkctl"><span data-t="ui.link">Scroll together</span><span class="seg linkseg"><button data-link="off" data-t="ui.link_off" data-tt="ui.link_off_tip">Off</button><button data-link="soft" data-t="ui.link_soft" data-tt="ui.link_soft_tip">Soft tissue</button><button data-link="bones" data-t="ui.link_bones" data-tt="ui.link_bones_tip">Bones</button></span></span></div>
+      </div>
+      <div class="avfoot">
+        <span id="avHow"></span>
+        <button id="avApply" class="primary" data-t="al.apply">Apply</button>
+        <button id="avUndo" data-t="al.cancel">Cancel</button>
+        <button id="avSuggest" data-t="al.show" hidden>Show me</button>
+        <button id="avExact" data-t="al.exact" hidden>Use exactly my position</button>
+        <span id="avMsg"></span>
+        <span class="grow"></span>
+        <button id="avAuto" data-t="al.auto">Reset to automatic</button>
+      </div>
+      <div class="avpics">
+        <div class="avpic"><div class="avcap" data-t="al.front"></div><div class="avstage" id="avstage_front"><canvas id="av_front" width="10" height="10"></canvas></div></div>
+        <div class="avpic"><div class="avcap" data-t="al.side"></div><div class="avstage" id="avstage_side"><canvas id="av_side" width="10" height="10"></canvas></div></div>
+        <div class="avbusy" id="avBusy" hidden><span class="spin"></span><span id="avBusyText"></span></div>
+      </div>
+      <details id="avMore"><summary data-t="al.more">Advanced</summary>
+        <div><label><input type="checkbox" id="chkRefine" checked> <span data-t="al.refine"></span></label></div>
+        <div><label><input type="checkbox" id="chkDeform" checked> <span data-t="al.deformable"></span></label></div>
+        <div id="avScore" class="dim"></div>
+        <div><button id="avAgain" data-t="al.again" data-tt="al.again_tip">Align again</button></div>
+      </details>
+    </div>
+  </div>
+  <div id="side">
+    <section id="secCompat">
+      <details open id="detCompat"><summary><span data-t="report.compat">Can the two scans be compared?</span><span id="compatBadge" class="pill"></span><span id="compatSkipped"></span></summary><div id="compat"></div></details>
+    </section>
+    <section>
+      <h2 data-t="report.category">Draft response category (target lesions only)</h2>
+      <div id="category">-</div>
+      <div id="sums" class="dim"></div>
+      <div id="reason" class="dim"></div>
+      <div id="problems" class="lv-warning"></div>
+      <div class="row">
+        <input id="physician" size="18" data-tp="ui.physician">
+        <button id="btnConfirm" data-t="ui.confirm">Confirm targets</button>
+        <button id="btnReport" data-t="ui.report">PDF report</button>
+        <span id="confirmed" class="dim"></span>
+      </div>
+    </section>
+    <section>
+      <div class="row" style="margin-top:0">
+        <h2 style="margin:0" data-t="ui.lesions">Lesions</h2>
+        <select id="filterSel"><option value="all" data-t="ui.all">all</option><option value="targets" data-t="ui.targets_only">targets</option><option value="new" data-t="ui.new_only">new</option><option value="check" data-t="ui.check_only">to check</option></select>
+        <span id="counts" class="dim"></span>
+      </div>
+      <div id="findBox" hidden>
+        <div class="row"><b data-t="ui.find">Find lesions automatically:</b>
+          <button data-region="thorax" data-t="ui.find_thorax">Chest</button><button data-region="abdomen" data-t="ui.find_abdomen">Abdomen</button><button data-region="both" data-t="ui.find_both">Both</button></div>
+        <div class="dim" data-t="ui.find_help"></div>
+      </div>
+      <div id="needScans" class="dim" data-t="ui.need_scans" hidden></div>
+      <div class="row" id="actions">
+        <b id="selId">-</b>
+        <select id="selType" data-tt="ui.type_tip"><option value="non-node" data-t="ui.non_node">non-node</option><option value="node" data-t="ui.node">node</option></select>
+        <input id="selOrgan" size="8" data-tp="ui.organ">
+        <button id="btnAccept" data-t="ui.accept">Accept outline</button>
+        <button id="btnGone" data-t="ui.gone">Gone</button>
+        <button id="btnSmall" data-t="ui.too_small">Too small</button>
+        <button id="btnRedo" data-t="ui.redo">Redo here with a box</button>
+        <button id="btnMeasureSel" data-t="ui.measure_sel" data-tt="ui.measure_sel_tip">Measure by hand</button>
+        <button id="btnTool" data-t="ui.back_to_tool" hidden>Back to the tool's measurement</button>
+        <button id="btnLinkLesion" data-t="ui.match_with">Match with...</button>
+        <button id="btnUnlink" data-t="ui.unmatch">Not the same lesion</button>
+        <button id="btnDelete" data-t="ui.delete">Delete</button>
+      </div>
+    </section>
+    <section id="lesions">
+      <table><thead><tr><th data-t="col.target" data-tt="col.target_tip">Target</th><th data-t="col.id">Lesion</th><th data-t="col.organ">Organ</th><th data-t="col.type_short" data-tt="ui.type_tip">Type</th><th class="num" data-t="col.baseline">Baseline, mm</th><th class="num" data-t="col.followup">Follow-up, mm</th><th class="num" data-t="col.change">Change, %</th><th data-t="col.match" data-tt="col.match_tip">Match</th></tr></thead><tbody id="rows"></tbody></table>
+    </section>
+    <section id="helpSec"><details id="helpBox"><summary data-t="ui.help_head">Mouse and keys</summary><div class="dim" id="help" data-t="ui.help"></div></details></section>
+  </div>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const KS = ["baseline", "followup"];
+const other = k => (k === "baseline" ? "followup" : "baseline");
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const enc = encodeURIComponent;
+const sleep = ms => new Promise(res => setTimeout(res, ms));
+const BLOCK = 8;                          // a scan arrives in blocks of 8 slices, nearest to the shown slice first
+let maxFetch = 3;                         // blocks fetched at once; fewer on a slow link, to leave room for the slice being looked at
+const CHANGE_STEP_HU = 4;                 // the image-change layer comes in steps of 4 HU
+const WINDOWS = { soft: [40, 400], liver: [90, 220], lung: [-600, 1500], bone: [400, 1800] };
+const rgba = (r, g, b) => (0xFF000000 | (b << 16) | (g << 8) | r) >>> 0;
+const COLORS = { target: rgba(255, 214, 10), other: rgba(0, 200, 255), new: rgba(255, 70, 70), check: rgba(255, 140, 0), selected: rgba(60, 255, 150) };
+const newStore = () => ({ key: null, nx: 0, ny: 0, nz: 0, blocks: new Map(), pending: new Set(), failed: new Set() });
+
+const S = { cid: null, data: null, T: {}, lang: "en", win: { name: "soft", c: 40, w: 400 }, outlines: true, overlay: "off", thr: 60, linked: true, follow: "soft", paired: null, fineOpen: null, fitted: false,
+            sel: null, tool: null, zoom: 1, fieldMM: 400, view: { baseline: { z: 0, cx: 0, cy: 0 }, followup: { z: 0, cx: 0, cy: 0 } },
+            drag: null, filter: "all", active: "baseline", runs: { baseline: {}, followup: {} }, runsKey: null, lesionRuns: null, lesionRunsKey: null,
+            roles: { baseline: new Map(), followup: new Map() }, stamp: 0, jobError: null };
+const V = { baseline: newStore(), followup: newStore(), change: newStore(), fitted: newStore() };   // fitted: the follow-up scan reshaped onto the baseline grid
+const PANES = {};
+// the Alignment tab: skeleton pictures of both scans, and how far the user has dragged the follow-up one (mm along the baseline scan's axes)
+const AL = { open: false, key: null, want: null, data: null, shift: { x: 0, y: 0, z: 0 }, drag: null, last: "front", scale: 1, raf: 0 };
+window.RA = { get PM() { return PM; }, mapTo, pointerIn, suggested, S, V, PANES, AL, COLORS };          // for automated checks of the page
+
+const t = k => (S.T[k] !== undefined ? S.T[k] : k);   // a text may be empty on purpose (Chinese puts nothing between sentences)
+const tf = (k, o) => t(k).replace(/\{(\w+)\}/g, (m, n) => (o[n] === undefined ? m : o[n]));
+function tn(k, n) {  // a text with a count in it: the language's own form for that count ("1 note", "3 notes"; other languages have more forms), from the keys k_one, k_few, k_many, k_other
+  let form = "other"; try { form = new Intl.PluralRules(S.lang).select(n); } catch (e) { /* an unknown language code: the general form */ }
+  return tf(S.T[k + "_" + form] ? k + "_" + form : k + "_other", { n });
+}
+function tm(m) {  // a sentence the server sent with its key and values ({k, a}), or several in a row ({j, s}); plain text is shown as it is
+  if (m === null || m === undefined) return "";
+  if (typeof m !== "object") return String(m);
+  if (Array.isArray(m.j)) return m.j.map(tm).filter(Boolean).join(m.s ? (S.T["punct." + m.s] !== undefined ? S.T["punct." + m.s] : "; ") : "");
+  const a = {}; for (const [k, v] of Object.entries(m.a || {})) a[k] = v && typeof v === "object" ? tm(v) : v;
+  if (S.T[m.k] !== undefined) return tf(m.k, a);
+  if (a.n !== undefined && S.T[m.k + "_other"] !== undefined) {
+    let form = "other"; try { form = new Intl.PluralRules(S.lang).select(Number(a.n)); } catch (e) { /* an unknown language code: the general form */ }
+    return tf(S.T[m.k + "_" + form] !== undefined ? m.k + "_" + form : m.k + "_other", a);
+  }
+  return m.d !== undefined ? String(m.d) : m.k;
+}
+const said = (o, field) => (o ? (o[field + "_m"] ? tm(o[field + "_m"]) : o[field] || "") : "");   // a server sentence: in the page's language when it came with its key, else as stored
+const tw = (group, word) => (S.T[group + "." + word] !== undefined ? S.T[group + "." + word] : word);   // a word the tool may know (an organ): translated if it does
+const plain = x => (x || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");   // without accents, so "легкое" finds "лёгкое" and "higado" finds "hígado"
+const organBack = text => { const v = plain(text); for (const k in S.T) if (k.startsWith("organ.") && plain(S.T[k]) === v) return k.slice(6); return (text || "").trim(); };   // what was typed, as the name the tool stores
+const errText = j => (j && (j.detail_m ? tm(j.detail_m) : j.detail)) || "";
+const gap = () => (S.T["punct.gap"] !== undefined ? S.T["punct.gap"] : " ");   // what stands between two sentences: a space, or nothing in Chinese
+const fmt = v => (v === null || v === undefined) ? "-" : Number(v).toFixed(1);
+
+async function api(path, opt) {
+  const r = await fetch(path, opt);
+  if (!r.ok) { let m = r.statusText; try { m = errText(await r.json()) || m; } catch (e) {} throw new Error(m); }
+  return r.json();
+}
+const post = (path, body) => api(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+function say(text) { $("msg").textContent = $("avMsg").textContent = text || ""; }
+
+// ---------------------------------------------------------------- the two scan panels
+
+function buildPane(k) {
+  const el = $("pane_" + k);
+  el.innerHTML = `
+    <div class="phead">
+      <b class="ptitle" data-t="ui.${k}"></b><span class="pname" id="name_${k}"></span>
+      <button id="load_${k}" data-t="ui.load_scan"></button>
+      <button class="chip" id="chip_${k}" data-tt="ui.aligned_tip" hidden></button>
+      <span class="grow"></span>
+      ${k === "baseline" ? `<span class="ovl" id="ovl" data-tt="ui.ov_tip"><span data-t="ui.changes"></span>
+        <span class="seg"><button data-ov="off" data-t="ui.ov_off"></button><button data-ov="image" data-t="ui.ov_image"></button><button data-ov="lesions" data-t="ui.ov_lesions"></button></span></span>` : ""}
+    </div>
+    ${k === "baseline" ? `<div class="legend" id="legend" hidden></div>` : ""}
+    <div class="stage" id="stage_${k}">
+      <canvas id="cv_${k}" width="768" height="768"></canvas>
+      <div class="prog" id="prog_${k}"></div><div class="wait" id="wait_${k}" data-t="ui.loading_slice" hidden></div>
+      ${k === "baseline" ? `<div class="fitsw seg" id="fitSw" data-tt="ui.fit_tip" hidden><button data-fit="0" data-t="ui.fit_off"></button><button data-fit="1" data-t="ui.fit_on"></button></div>
+      <div class="fitnote" id="fitNote" data-t="ui.fit_note" hidden></div>` : ""}
+      <div class="loader" id="loader_${k}" hidden>
+        <div class="ltitle" id="ltitle_${k}"></div>
+        <div class="row"><button id="pick_${k}" data-t="ui.choose_files"></button><button id="pickdir_${k}" data-t="ui.choose_folder"></button></div>
+        <div class="dim" style="margin-top:6px" data-t="ui.load_help"></div>
+        <div class="row"><input type="text" id="path_${k}" data-tp="ui.path_placeholder"><button id="pathgo_${k}" data-t="ui.load"></button></div>
+        <div class="row dim"><span data-t="ui.thickness"></span><input type="text" id="thick_${k}" size="4" placeholder="auto"><span data-t="ui.thickness_help"></span></div>
+        <div class="lstatus" id="lstatus_${k}"></div>
+        <div class="row"><button id="lclose_${k}" data-t="ui.cancel"></button></div>
+        <input type="file" id="file_${k}" multiple hidden><input type="file" id="dir_${k}" webkitdirectory hidden>
+      </div>
+    </div>
+    <div class="pfoot"><input type="range" id="z_${k}" min="0" max="0" step="1" value="0"><span class="info" id="info_${k}"></span></div>`;
+  const cv = $("cv_" + k);
+  const P = PANES[k] = { el, cv, ctx: cv.getContext("2d"), stage: $("stage_" + k), info: $("info_" + k), slider: $("z_" + k), name: $("name_" + k), loader: $("loader_" + k),
+                         wait: $("wait_" + k), prog: $("prog_" + k), chip: $("chip_" + k), img: document.createElement("canvas"), line: document.createElement("canvas"),
+                         shown: null, imgKey: null, lineKey: null, lineAny: false, fb: {}, fbWant: null, fbTimer: 0, acc: 0, hover: "", wantLoader: false, handles: [], ptr: null, mark: null };
+  setupPane(k, 1, 1);
+
+  P.stage.addEventListener("wheel", ev => {
+    if (ev.target.closest(".loader") || !scanOf(k)) return;
+    ev.preventDefault(); setActive(k);
+    P.ptr = { clientX: ev.clientX, clientY: ev.clientY };   // the other scan is paired at the place under the pointer
+    const dy = (ev.deltaY || ev.deltaX) * (ev.deltaMode === 1 ? 33 : ev.deltaMode === 2 ? 300 : 1);
+    if (ev.ctrlKey || ev.metaKey) { zoomAt(k, Math.exp(-dy / 300), ev); return; }
+    let steps;
+    if (Math.abs(dy) >= 50) { steps = Math.sign(dy) * Math.max(1, Math.round(Math.abs(dy) / 100)); P.acc = 0; }   // a wheel notch
+    else { P.acc += dy; steps = Math.trunc(P.acc / 25); P.acc -= steps * 25; }                                      // a trackpad
+    if (steps) setSlice(k, S.view[k].z + steps * (ev.shiftKey ? 5 : 1));
+  }, { passive: false });
+  cv.addEventListener("contextmenu", ev => ev.preventDefault());
+  cv.addEventListener("mousedown", ev => {
+    if (!scanOf(k)) return;
+    setActive(k); ev.preventDefault();
+    if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();   // so that keys scroll the scan again
+    const [x, y] = toVoxel(k, ev), o = other(k), base = { k, sx: ev.clientX, sy: ev.clientY, moved: false };
+    const h = ev.button === 0 && (!S.tool || S.tool.kind === "rule") && !busy() ? handleAt(k, ev) : null;
+    if (k === "baseline" && fittedNow() && ev.button === 0 && (h || S.tool)) { setFitted(false); say(t("msg.fit_measure")); }   // lines are drawn on the scan as it was taken
+    if (ev.button === 2) S.drag = { ...base, type: "wl", c: S.win.c, w: S.win.w };
+    else if (h) S.drag = { ...base, type: "handle", h, x: h.x, y: h.y };
+    else if (ev.button === 0 && S.tool && S.tool.kind === "rule") S.drag = { ...base, type: "rule", x0: x, y0: y, x1: x, y1: y };
+    else if (ev.button === 0 && S.tool && S.tool.kind === "box") S.drag = { ...base, type: "box", x0: x, y0: y, x1: x, y1: y };
+    else if (ev.button === 0 && S.tool) S.drag = { ...base, type: "click" };
+    else S.drag = { ...base, type: "pan", cx: S.view[k].cx, cy: S.view[k].cy, ocx: S.view[o].cx, ocy: S.view[o].cy };
+  });
+  cv.addEventListener("mousemove", ev => {
+    P.ptr = { clientX: ev.clientX, clientY: ev.clientY };
+    if (S.drag || !scanOf(k)) return;
+    const [x, y] = toVoxel(k, ev), st = V[k], xi = Math.round(x), yi = Math.round(y), sl = shownSlice(k, S.view[k].z), hu = sl ? sl[yi * st.nx + xi] : null;
+    P.hover = (xi >= 0 && yi >= 0 && xi < st.nx && yi < st.ny) ? "  \u00b7  " + (hu !== null && hu > -32768 ? tf("ui.at_pointer", { hu }) : "") : "";
+    cv.style.cursor = (!S.tool || S.tool.kind === "rule") && handleAt(k, ev) ? "grab" : "";
+    showInfo(k);
+    if (PM.data) redraw(other(k));   // the mark for this place in the other scan
+  });
+  cv.addEventListener("mouseleave", () => { P.hover = ""; P.ptr = null; showInfo(k); if (PM.data) redraw(other(k)); });
+  cv.addEventListener("dblclick", () => { if (!S.tool) resetView(); });
+  P.slider.addEventListener("input", () => { setActive(k); setSlice(k, +P.slider.value); });
+
+  // loading a scan into this panel
+  $("load_" + k).addEventListener("click", () => { P.wantLoader = !P.wantLoader; showLoader(k); });
+  $("lclose_" + k).addEventListener("click", () => { P.wantLoader = false; showLoader(k); });
+  $("pick_" + k).addEventListener("click", () => $("file_" + k).click());
+  $("pickdir_" + k).addEventListener("click", () => $("dir_" + k).click());
+  for (const id of ["file_", "dir_"]) $(id + k).addEventListener("change", ev => { const files = [...ev.target.files]; ev.target.value = ""; if (files.length) loadScan(k, { files }); });
+  const byPath = () => { const p = $("path_" + k).value.trim(); if (p) loadScan(k, { path: p }); };
+  $("pathgo_" + k).addEventListener("click", byPath);
+  $("path_" + k).addEventListener("keydown", ev => { if (ev.key === "Enter") byPath(); });
+  P.stage.addEventListener("dragover", ev => { ev.preventDefault(); P.stage.classList.add("drop"); });
+  P.stage.addEventListener("dragleave", () => P.stage.classList.remove("drop"));
+  P.stage.addEventListener("drop", async ev => {
+    ev.preventDefault(); P.stage.classList.remove("drop");
+    const files = await droppedFiles(ev.dataTransfer);
+    if (files.length) loadScan(k, { files });
+  });
+  P.chip.addEventListener("click", () => { const z = suggested(k, middleOf(other(k))); if (z !== null) setSlice(k, z, false); });
+}
+
+function setupPane(k, nx, ny) {  // off-screen pictures the size of one slice: the grey image and the outline layer
+  const P = PANES[k];
+  for (const name of ["img", "line"]) {
+    const c = P[name]; c.width = nx; c.height = ny;
+    P[name + "Ctx"] = c.getContext("2d");
+    P[name + "Data"] = P[name + "Ctx"].createImageData(nx, ny);
+    P[name + "32"] = new Uint32Array(P[name + "Data"].data.buffer);
+  }
+  P.imgKey = P.lineKey = null; P.shown = null; P.fb = {}; P.fbWant = null;
+}
+
+const scanOf = k => S.data && S.data.scans[k];
+const overlayNow = () => (S.data && S.data.registration ? S.overlay : "off");
+const linkedNow = () => S.linked;
+function setActive(k) { if (S.active === k) return; S.active = k; for (const p of KS) PANES[p].el.classList.toggle("active", p === k); }
+
+function geom(k) {  // both panels show the same number of millimetres, so the scans appear at the same scale
+  const sc = S.data.scans[k], P = PANES[k], v = S.view[k], mm = S.fieldMM / S.zoom;
+  const kx = P.cv.width / mm * sc.spacing_mm[0], ky = P.cv.height / mm * sc.spacing_mm[1];
+  return { kx, ky, ox: P.cv.width / 2 - (v.cx + 0.5) * kx, oy: P.cv.height / 2 - (v.cy + 0.5) * ky };
+}
+function toVoxel(k, ev) {
+  const cv = PANES[k].cv, r = cv.getBoundingClientRect(), g = geom(k);
+  return [((ev.clientX - r.left) * cv.width / r.width - g.ox) / g.kx - 0.5, ((ev.clientY - r.top) * cv.height / r.height - g.oy) / g.ky - 0.5];
+}
+
+// Which slice of one scan belongs to a slice of the other depends on the place in the picture: the soft tissue and the bones do not sit at the same level
+// everywhere. The page therefore pairs at one place: under the mouse pointer when it is over the patient, else the middle of what the panel shows. Two ways
+// to carry that place over: through the whole alignment, which follows the soft tissue where soft tissue was aligned, or through its rigid part alone,
+// which follows the bones.
+const PM = { key: null, want: null, data: null };   // where the alignment puts any place of one scan in the other: tables from the server
+const hasSoft = () => !!(S.data && S.data.registration && S.data.registration.deformable);
+const followNow = () => (S.data && S.data.pairing && (S.follow === "bones" || !hasSoft())) ? "bones" : "soft";
+const linkMode = () => !S.linked ? "off" : followNow();
+async function fetchPointMap() {
+  const key = alignKey();
+  if (!key) { PM.key = PM.want = PM.data = null; return; }
+  if (PM.key === key || PM.want === key) return;
+  PM.want = key;
+  try {
+    const cid = S.cid, o = await api(`/api/case/${cid}/pointmap`), data = {};
+    for (const k of KS) {
+      const r = await fetch(`/api/case/${cid}/pointmap/${k}`); if (!r.ok) throw new Error(r.statusText);
+      const m = o[k], g = new Int16Array(await r.arrayBuffer());
+      if (r.headers.get("X-Alignment") !== encodeURIComponent(o.key) || g.length !== m.n[0] * m.n[1] * m.n[2] * 3) throw new Error("the table belongs to another alignment");   // the alignment changed meanwhile: the next look fetches again
+      data[k] = { n: m.n, step: m.step, scale: m.scale, bones: m.bones, g };
+    }
+    if (alignKey() !== key || S.cid !== cid) return;
+    PM.data = data; PM.key = key; redraw();
+  } catch (e) { /* without the tables the page pairs slices at the middle of the picture, as it did before */ }
+  finally { if (PM.want === key) PM.want = null; }
+}
+function mapTo(k, x, y, z, mode) {  // where the alignment puts the place (x, y, z) of the other scan in scan k: [x, y, z] in voxels, not rounded; null when not known
+  const m = PM.data && PM.key === alignKey() ? PM.data[k] : null; if (!m) return null;
+  if ((mode || followNow()) === "bones") return m.bones.map(r => r[0] * x + r[1] * y + r[2] * z + r[3]);
+  const n = m.n, f = [x, y, z].map((v, i) => clamp(v / m.step[i], 0, n[i] - 1));   // the nodes are the alignment's own grid, so this is what the alignment gives
+  const i0 = f.map((v, i) => Math.max(0, Math.min(Math.floor(v), n[i] - 2))), w = f.map((v, i) => v - i0[i]), out = [0, 0, 0];
+  for (let dz = 0; dz < 2; dz++) for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
+    const share = (dx ? w[0] : 1 - w[0]) * (dy ? w[1] : 1 - w[1]) * (dz ? w[2] : 1 - w[2]); if (!share) continue;
+    const at = ((Math.min(i0[2] + dz, n[2] - 1) * n[1] + Math.min(i0[1] + dy, n[1] - 1)) * n[0] + Math.min(i0[0] + dx, n[0] - 1)) * 3;
+    for (let c = 0; c < 3; c++) out[c] += share * m.g[at + c];
+  }
+  return out.map(v => v / m.scale);
+}
+function inBody(k, xi, yi) {  // is this pixel of the open slice inside the patient: something denser than air on both sides of it along its row and along its column,
+  const sl = getSlice(k, S.view[k].z); if (!sl) return true;                            // so a place in a lung counts and the air beside the patient does not
+  const nx = V[k].nx, ny = V[k].ny, T = -400; let a = false, b = false, c = false, d = false;
+  for (let x = xi; x >= 0 && !a; x--) a = sl[yi * nx + x] > T;
+  for (let x = xi; x < nx && !b; x++) b = sl[yi * nx + x] > T;
+  for (let y = yi; y >= 0 && !c; y--) c = sl[y * nx + xi] > T;
+  for (let y = yi; y < ny && !d; y++) d = sl[y * nx + xi] > T;
+  return a && b && c && d;
+}
+function pointerIn(k, ev) {  // the place of scan k under the mouse pointer, [x, y] in voxels; null when the pointer is not over the patient in this panel
+  const P = PANES[k], sc = scanOf(k), at = ev || P.ptr; if (!at || !sc || AL.open) return null;   // on the Alignment tab the scans are not on screen
+  const [x, y] = toVoxel(k, at), xi = Math.round(x), yi = Math.round(y);
+  return xi >= 0 && yi >= 0 && xi < sc.size[0] && yi < sc.size[1] && inBody(k, xi, yi) ? [x, y] : null;
+}
+function middleOf(k) { const sc = scanOf(k), v = S.view[k]; return sc ? [clamp(v.cx, 0, sc.size[0] - 1), clamp(v.cy, 0, sc.size[1] - 1)] : null; }   // the middle of what the panel shows; null without a scan
+function byBones(k, zo) {  // the slice of scan k at the level of slice zo of the other scan, by the bones, in the middle of the picture; not rounded, and it may lie outside the scan
+  const p = S.data && S.data.pairing; return p ? p.bones[k][0] + p.bones[k][1] * zo : null;
+}
+function suggested(k, at) {  // the slice of scan k that the alignment pairs with the slice shown on the other one, at the place `at` of the other scan
+  const d = S.data, o = other(k); if (!d || !d.scans[k] || !d.scans[o]) return null;
+  const zo = S.view[o].z, q = at || pointerIn(o) || middleOf(o), p = mapTo(k, q[0], q[1], zo), map = k === "followup" ? d.slice_map : d.slice_map_back;
+  const z = p ? p[2] : followNow() === "bones" ? byBones(k, zo) : (map ? map[zo] : null);
+  return (z === undefined || z === null) ? null : clamp(Math.round(z), 0, d.scans[k].size[2] - 1);
+}
+function renderLink() {  // the switch is on the Scans tab and, for the slice lines, on the Alignment tab; both show the same state
+  const mode = linkMode(), d = S.data;
+  for (const b of document.querySelectorAll(".linkseg button")) {
+    b.classList.toggle("on", b.dataset.link === mode);
+    b.disabled = (b.dataset.link === "soft" && !!d && !!d.registration && !hasSoft()) || (b.dataset.link === "bones" && !!d && !d.pairing);
+  }
+}
+function setLink(mode) {
+  if (mode === "off") S.linked = false; else { S.linked = true; S.follow = mode; const zo = suggested("followup"); if (zo !== null) { S.view.followup.z = zo; S.paired = { b: S.view.baseline.z, f: zo }; } }
+  renderLink(); renderAlign(); redraw(); pump();
+}
+function setSlice(k, z, follow = true) {
+  const sc = scanOf(k); if (!sc) return;
+  S.view[k].z = clamp(Math.round(z), 0, sc.size[2] - 1);
+  if (follow && linkedNow()) { const zo = suggested(other(k)); if (zo !== null) { S.view[other(k)].z = zo; S.paired = { b: S.view.baseline.z, f: S.view.followup.z }; } }
+  redraw(); pump();
+}
+function zoomAt(k, factor, ev) {
+  const before = ev ? toVoxel(k, ev) : null;
+  S.zoom = clamp(S.zoom * factor, 0.5, 16);
+  if (before) {  // keep the point under the cursor where it is
+    const cv = PANES[k].cv, r = cv.getBoundingClientRect(), g = geom(k);
+    S.view[k].cx = before[0] - ((ev.clientX - r.left) * cv.width / r.width - cv.width / 2) / g.kx;
+    S.view[k].cy = before[1] - ((ev.clientY - r.top) * cv.height / r.height - cv.height / 2) / g.ky;
+  }
+  redraw();
+}
+function resetView() {
+  S.zoom = 1;
+  for (const k of KS) { const sc = scanOf(k); if (sc) { S.view[k].cx = (sc.size[0] - 1) / 2; S.view[k].cy = (sc.size[1] - 1) / 2; } }
+  redraw();
+}
+
+window.addEventListener("mousemove", ev => {
+  const d = S.drag; if (!d) return;
+  const k = d.k, P = PANES[k], r = P.cv.getBoundingClientRect(), dx = ev.clientX - d.sx, dy = ev.clientY - d.sy;
+  if (Math.abs(dx) + Math.abs(dy) > 3) d.moved = true;
+  if (d.type === "wl") {  // right-drag: left-right changes contrast, up-down changes brightness
+    S.win = { name: "custom", w: Math.max(1, d.w + dx * 3), c: d.c + dy * 2 };
+    $("winSel").querySelector("[value=custom]").hidden = false; $("winSel").value = "custom"; buildLut(); redraw();
+  } else if (d.type === "pan") {
+    const g = geom(k), o = other(k), mx = dx * P.cv.width / r.width / g.kx, my = dy * P.cv.height / r.height / g.ky;
+    S.view[k].cx = d.cx - mx; S.view[k].cy = d.cy - my;
+    if (S.linked && scanOf(o)) {  // the other scan moves by the same distance in millimetres
+      const a = S.data.scans[k].spacing_mm, b = S.data.scans[o].spacing_mm;
+      S.view[o].cx = d.ocx - mx * a[0] / b[0]; S.view[o].cy = d.ocy - my * a[1] / b[1];
+    }
+    redraw();
+  } else if (d.type === "box" || d.type === "rule") { [d.x1, d.y1] = inScan(k, toVoxel(k, ev)); redraw(k); }
+  else if (d.type === "handle") { [d.x, d.y] = inScan(k, toVoxel(k, ev)); redraw(k); }
+});
+window.addEventListener("mouseup", ev => {
+  const d = S.drag; if (!d) return;
+  S.drag = null;
+  const k = d.k, [x, y] = toVoxel(k, ev), z = S.view[k].z, tool = S.tool;
+  if (d.type === "box") { finishBox(d); return; }
+  if (d.type === "rule") { finishRule(d); return; }
+  if (d.type === "handle") { if (d.moved) finishHandle(d); else redraw(k); return; }
+  if (d.type === "wl" || d.moved) return;
+  const hit = lesionAt(k, x, y, z);
+  if (d.type === "click" && tool && tool.kind === "link") { if (hit && hit !== tool.lesion) linkWith(hit); return; }
+  if (hit) select(hit, false);
+  else if (d.type === "pan" && S.linked && scanOf(other(k)) && pointerIn(k, ev)) {  // a click on a place: the other scan goes to the slice where the alignment puts that place
+    const o = other(k), zo = suggested(o, [x, y]);
+    if (zo !== null) { S.view[o].z = zo; S.paired = { b: S.view.baseline.z, f: S.view.followup.z }; redraw(); pump(); }
+  }
+});
+
+function inScan(k, q) { const sc = S.data.scans[k]; return [clamp(q[0], -0.5, sc.size[0] - 0.5), clamp(q[1], -0.5, sc.size[1] - 0.5)]; }
+function handleAt(k, ev) {  // the end of a line of the selected lesion under the cursor, if any
+  const P = PANES[k]; if (!P.handles.length || P.shown !== S.view[k].z) return null;
+  const cv = P.cv, r = cv.getBoundingClientRect(), g = geom(k), mx = (ev.clientX - r.left) * cv.width / r.width, my = (ev.clientY - r.top) * cv.height / r.height;
+  let best = null, near = 9 * cv.width / r.width;
+  for (const h of P.handles) { const dd = Math.hypot(g.ox + (h.x + 0.5) * g.kx - mx, g.oy + (h.y + 0.5) * g.ky - my); if (dd < near) { near = dd; best = h; } }
+  return best;
+}
+function lesionAt(k, x, y, z) {  // the smallest outlined lesion whose box holds this point
+  let best = null, area = 1e18;
+  for (const l of S.data.lesions) {
+    const side = sideOf(l, k); if (!side) continue;
+    for (const p of side.parts) {
+      if (z < p.bbox_min[2] || z > p.bbox_max[2] || x < p.bbox_min[0] - 1 || x > p.bbox_max[0] + 1 || y < p.bbox_min[1] - 1 || y > p.bbox_max[1] + 1) continue;
+      const a = (p.bbox_max[0] - p.bbox_min[0] + 1) * (p.bbox_max[1] - p.bbox_min[1] + 1);
+      if (a < area) { area = a; best = l.id; }
+    }
+  }
+  return best;
+}
+
+// ---------------------------------------------------------------- scan data: fetched in blocks, kept in memory
+
+const fittedNow = () => !!(S.fitted && S.data && S.data.registration && V.fitted.key);
+const shownSlice = (k, z) => getSlice(k === "baseline" && fittedNow() ? "fitted" : k, z);   // the baseline panel can show the follow-up reshaped onto its own slices
+function getSlice(name, z) {
+  const st = V[name], blk = st.blocks.get(Math.floor(z / BLOCK));
+  if (!blk) return null;
+  const n = st.nx * st.ny, o = (z % BLOCK) * n;
+  return blk.subarray(o, o + n);
+}
+function nextBlock() {
+  let best = null;
+  for (const name of ["fitted", "baseline", "followup", "change"]) {
+    const st = V[name];
+    if (!st.key || (name === "change" && overlayNow() !== "image") || (name === "fitted" && !fittedNow())) continue;
+    const zc = S.view[name === "change" || name === "fitted" ? "baseline" : name].z, bc = Math.floor(zc / BLOCK), nb = Math.ceil(st.nz / BLOCK);
+    const free = b => b >= 0 && b < nb && !st.blocks.has(b) && !st.pending.has(b) && !st.failed.has(b);
+    for (let d = 0; d < nb; d++) {
+      const b = free(bc + d) ? bc + d : free(bc - d) ? bc - d : null;
+      if (b === null) continue;
+      const score = d + (name === "change" ? 0.5 : 0);
+      if (!best || score < best.score) best = { name, b, score };
+      break;
+    }
+  }
+  return best;
+}
+let inflight = 0;
+function pump() {
+  while (inflight < maxFetch) { const j = nextBlock(); if (!j) break; fetchBlock(j.name, j.b); }
+  showProgress();
+}
+async function fetchBlock(name, b) {
+  const st = V[name], z0 = b * BLOCK, z1 = Math.min(st.nz, z0 + BLOCK);
+  const url = `/api/case/${S.cid}/${name === "change" || name === "fitted" ? name : "volume/" + name}?z0=${z0}&z1=${z1}&v=${enc(st.key)}`;
+  st.pending.add(b); inflight++;
+  const t0 = performance.now();
+  try {
+    const r = await fetch(url); if (!r.ok) throw new Error(r.status);
+    const buf = await r.arrayBuffer();
+    maxFetch = performance.now() - t0 > 1200 ? 2 : 3;
+    if (V[name] !== st) return;                                    // the scan was replaced while this was on its way
+    if (name === "change") st.blocks.set(b, new Int8Array(buf));
+    else {                                                         // all low bytes, then all high bytes
+      const u = new Uint8Array(buf), n = u.length >> 1, out = new Int16Array(n);
+      for (let i = 0; i < n; i++) out[i] = u[i] | (u[n + i] << 8);
+      st.blocks.set(b, out);
+    }
+    const shows = name === "change" || name === "fitted" ? "baseline" : name;
+    if (Math.floor(S.view[shows].z / BLOCK) === b) redraw(shows);
+  } catch (e) {
+    if (V[name] === st) { st.failed.add(b); setTimeout(() => { st.failed.delete(b); if (V[name] === st) pump(); }, 4000); }
+  } finally { st.pending.delete(b); inflight--; pump(); }
+}
+function showProgress() {
+  for (const k of KS) {
+    const st = V[k], nb = Math.ceil(st.nz / BLOCK), P = PANES[k];
+    P.prog.textContent = (st.key && st.blocks.size < nb) ? tf("ui.loading_scan", { pct: Math.round(100 * st.blocks.size / nb) }) : "";
+  }
+}
+
+// ---------------------------------------------------------------- drawing
+
+const LUT = new Uint32Array(65536);
+function buildLut() {  // grey level for every possible value, for the current brightness and contrast
+  const lo = S.win.c - S.win.w / 2, k = 255 / S.win.w;
+  for (let i = 0; i < 65536; i++) { let g = (i - 32768 - lo) * k; g = g < 0 ? 0 : g > 255 ? 255 : g | 0; LUT[i] = (0xFF000000 | (g << 16) | (g << 8) | g) >>> 0; }
+  for (const k2 of KS) if (PANES[k2]) PANES[k2].imgKey = null;
+}
+function setWindow(name) { const w = WINDOWS[name]; if (!w) return; S.win = { name, c: w[0], w: w[1] }; $("winSel").value = name; buildLut(); redraw(); }
+
+let raf = 0; const dirty = { baseline: false, followup: false };
+function redraw(k) {  // any number of requests between two screen refreshes is drawn once
+  if (k) dirty[k] = true; else dirty.baseline = dirty.followup = true;
+  if (!raf) raf = requestAnimationFrame(() => { raf = 0; for (const p of KS) if (dirty[p]) { dirty[p] = false; paint(p); } });
+  if (AL.open && !AL.raf) AL.raf = requestAnimationFrame(drawAlign);   // the Alignment tab shows which slice is open
+}
+
+function renderImage(k, sl, z) {  // one slice as a grey picture, with the change layer on the baseline scan
+  const P = PANES[k], ov = k === "baseline" ? overlayNow() : "off";
+  const ch = ov === "image" ? getSlice("change", z) : null, lr = ov === "lesions" && S.lesionRuns ? S.lesionRuns[z] : null;
+  const key = [k === "baseline" && fittedNow() ? "fitted|" + V.fitted.key : V[k].key, z, S.win.c, S.win.w, ov, S.thr, ch ? 1 : 0, lr ? S.lesionRunsKey : 0].join("|");
+  if (P.imgKey === key) return;
+  const out = P.img32, n = sl.length;
+  for (let i = 0; i < n; i++) out[i] = LUT[sl[i] + 32768];
+  if (ch) {  // red where the follow-up is denser, blue where it is less dense; stronger differences are more opaque
+    const A = new Int32Array(256);
+    for (let d = -128; d < 128; d++) A[d + 128] = Math.round(256 * clamp((Math.abs(d) * CHANGE_STEP_HU - S.thr) / 250, 0, 0.85));
+    for (let i = 0; i < n; i++) {
+      const d = ch[i]; if (!d) continue;
+      const a = A[d + 128]; if (!a) continue;
+      const g = out[i] & 255, b = 256 - a;
+      out[i] = d > 0 ? rgba((g * b + 255 * a) >> 8, (g * b + 60 * a) >> 8, (g * b + 40 * a) >> 8) : rgba((g * b + 40 * a) >> 8, (g * b + 120 * a) >> 8, (g * b + 255 * a) >> 8);
+    }
+  }
+  if (lr) {  // lesion outlines compared: 1 at baseline only, 2 at both, 3 at follow-up only
+    const C = [null, [40, 120, 255], [200, 200, 200], [255, 60, 40]];
+    for (let i = 0; i < lr.length; i += 3) {
+      const c = C[lr[i + 2]]; if (!c) continue;
+      for (let j = lr[i], e = lr[i] + lr[i + 1]; j < e; j++) { const g = out[j] & 255; out[j] = rgba((g + c[0]) >> 1, (g + c[1]) >> 1, (g + c[2]) >> 1); }
+    }
+  }
+  P.imgCtx.putImageData(P.imgData, 0, 0); P.imgKey = key;
+}
+function renderLines(k, z) {  // lesion outlines of one slice, coloured by the lesion's role
+  const P = PANES[k], runs = S.runs[k][z], key = [z, S.runsKey, S.stamp, S.sel].join("|");
+  if (P.lineKey === key) return P.lineAny;
+  P.line32.fill(0);
+  if (runs) for (let i = 0; i < runs.length; i += 3) {
+    const r = S.roles[k].get(runs[i + 2]);
+    P.line32.fill(r ? (r.id === S.sel ? COLORS.selected : COLORS[r.role]) : COLORS.other, runs[i], runs[i] + runs[i + 1]);
+  }
+  P.lineCtx.putImageData(P.lineData, 0, 0); P.lineKey = key;
+  return (P.lineAny = !!(runs && runs.length));
+}
+function wantFallback(k, z) {  // until the block with this slice has arrived, ask the server for a picture of it
+  const P = PANES[k]; if (P.fbWant === z) return;
+  P.fbWant = z; clearTimeout(P.fbTimer);
+  P.fbTimer = setTimeout(() => {
+    if (S.view[k].z !== z || getSlice(k, z)) return;
+    const st = V[k], win = WINDOWS[S.win.name] ? S.win.name : "soft", img = new Image();
+    img.onload = () => { if (V[k] !== st) return; P.fb = { el: img, z, st }; if (S.view[k].z === z) redraw(k); };
+    img.src = `/api/case/${S.cid}/slice?scan=${k}&z=${z}&window=${win}&overlay=0&fmt=jpg&v=${enc(st.key)}`;
+  }, 40);
+}
+
+function paint(k) {
+  const P = PANES[k], ctx = P.ctx, W = P.cv.width, H = P.cv.height, sc = scanOf(k);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+  if (!sc) { P.shown = null; P.wait.hidden = true; showInfo(k); return; }
+  const z = S.view[k].z, g = geom(k), sl = shownSlice(k, z), u = W / (P.cv.clientWidth || W), fit = k === "baseline" && fittedNow();
+  let drawn = false;
+  ctx.setTransform(g.kx, 0, 0, g.ky, g.ox, g.oy); ctx.imageSmoothingEnabled = true;
+  if (sl) { renderImage(k, sl, z); ctx.drawImage(P.img, 0, 0); drawn = true; P.fbWant = null; }
+  else if (fit) pump();                                       // the reshaped slice is on its way; nothing else may stand in for it
+  else if (P.fb.el && P.fb.z === z && P.fb.st === V[k]) { ctx.drawImage(P.fb.el, 0, 0); drawn = true; }
+  else wantFallback(k, z);
+  if (drawn && S.outlines && renderLines(k, z)) { ctx.imageSmoothingEnabled = false; ctx.drawImage(P.line, 0, 0); }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  // the change colours of this slice are on their way (seconds the first time after the server started): say so, or the switch seems to do nothing
+  const colouring = drawn && k === "baseline" && overlayNow() === "image" && !!V.change.key && !getSlice("change", z);
+  P.shown = drawn ? z : null; P.wait.hidden = drawn && !colouring;
+  const X = x => g.ox + (x + 0.5) * g.kx, Y = y => g.oy + (y + 0.5) * g.ky;
+  ctx.font = `600 ${Math.round(13 * u)}px system-ui, sans-serif`;   // the same fallback as the page's text: without it Cyrillic and Chinese words on the scan came out in a serif face
+  const d = S.drag, grab = d && d.type === "handle" && d.k === k ? d.h.line : null;
+  const stroke = (a, b, col, w, dash) => {  // a diameter; one drawn by hand has a small bar across each end
+    const ax = X(a[0]), ay = Y(a[1]), bx = X(b[0]), by = Y(b[1]);
+    ctx.strokeStyle = col; ctx.lineWidth = w * u; ctx.setLineDash(dash === "dash" ? [5 * u, 4 * u] : []); ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by);
+    if (dash === "bars") { const n = Math.hypot(bx - ax, by - ay) || 1, px = -(by - ay) / n * 5 * u, py = (bx - ax) / n * 5 * u; for (const [qx, qy] of [[ax, ay], [bx, by]]) { ctx.moveTo(qx - px, qy - py); ctx.lineTo(qx + px, qy + py); } }
+    ctx.stroke(); ctx.setLineDash([]);
+  };
+  const beside = (text, a, b) => {  // where a line's text goes: right of its right end, or left of its left end near the panel's edge
+    const w = ctx.measureText(text).width, r = a[0] > b[0] ? a : b, l = a[0] > b[0] ? b : a;
+    return X(r[0]) + 9 * u + w < W ? [X(r[0]) + 9 * u, Y(r[1]) - 3 * u, w] : [X(l[0]) - 9 * u - w, Y(l[1]) - 3 * u, w];
+  };
+  const plate = (text, x, y, col) => { P.labels.push(text); const w = ctx.measureText(text).width; ctx.fillStyle = "rgba(0,0,0,.68)"; ctx.fillRect(x - 4 * u, y - 14 * u, w + 8 * u, 19 * u); ctx.fillStyle = col; ctx.fillText(text, x, y); };
+  const label = (text, a, b, col) => { const [x, y] = beside(text, a, b); plate(text, x, y, col); };
+  const COL = { long: "#ff3cc8", short: "#78ff78" };
+  P.handles = []; P.labels = []; P.markNote = null;   // what was drawn: the round ends that can be dragged, and the words on the picture (for the checks)
+  if (S.outlines) for (const l of S.data.lesions) {  // the diameters, on the slice each was measured on
+    const sel = l.id === S.sel, own = axisOf(l);
+    for (const ln of linesOf(l, k)) {
+      if (ln.z !== z) continue;
+      if (grab && grab.id === ln.id && grab.axis === ln.axis && grab.part === ln.part && !!grab.marker === !!ln.marker) continue;  // being dragged: drawn below
+      if (ln.marker) { stroke(ln.p0, ln.p1, "#ffffff", sel ? 1.6 : 1.1, "dash"); label(`${l.id}: ${tf("ui.measure_here", { mm: fmt(ln.base) })}`, ln.p0, ln.p1, "#ffffff"); }
+      else {
+        stroke(ln.p0, ln.p1, COL[ln.axis], sel ? 2 : 1.2, ln.hand ? "bars" : "");
+        if (ln.axis === own || !linesOf(l, k).some(o => o.part === ln.part && o.axis === own)) {
+          const text = tf("ui.lesion_label", { id: l.id, mm: fmt(ln.mm) }) + (ln.hand ? " " + t("ui.by_hand") : ""), col = l.target ? "#ffd60a" : "#ffffff";
+          if (ln.hand || ln.p.outline === false) label(text, ln.p0, ln.p1, col);
+          else { const w = ctx.measureText(text).width, x = X(ln.p.bbox_max[0]) + 8 * u; plate(text, x + w + 4 * u < W ? x : X(ln.p.bbox_min[0]) - 8 * u - w, Math.max(16 * u, Y(ln.p.bbox_min[1])), col); }
+        }
+      }
+      if (sel) for (const end of [0, 1]) { const q = end ? ln.p1 : ln.p0; P.handles.push({ x: q[0], y: q[1], end, line: ln }); }
+    }
+  }
+  for (const h of P.handles) {  // the ends of the selected lesion's lines can be dragged
+    ctx.beginPath(); ctx.arc(X(h.x), Y(h.y), 4.5 * u, 0, 7); ctx.fillStyle = "#10151c"; ctx.fill();
+    ctx.strokeStyle = h.line.marker ? "#ffffff" : COL[h.line.axis]; ctx.lineWidth = 1.6 * u; ctx.stroke();
+  }
+  let live = null;  // a line being drawn, an end being dragged, or a line on its way to the server
+  if (d && d.type === "rule" && d.k === k) live = { p0: [d.x0, d.y0], p1: [d.x1, d.y1], col: "#ffffff" };
+  else if (grab) live = { p0: d.h.end ? grab.p0 : [d.x, d.y], p1: d.h.end ? [d.x, d.y] : grab.p1, col: COL[grab.axis] };
+  else if (S.pend && S.pend.k === k && S.pend.z === z) live = { p0: S.pend.p0, p1: S.pend.p1, col: "#ffffff" };
+  if (live) { stroke(live.p0, live.p1, live.col, 2, "bars"); label(`${lineMM(k, live.p0, live.p1).toFixed(1)} mm`, live.p0, live.p1, "#ffffff"); }
+  // The place under the mouse pointer in the other scan, as the alignment puts it here: a cross where it is on this slice; dashed, with its slice, where it is not.
+  const o = other(k), q = !d && scanOf(o) ? pointerIn(o) : null, m = q ? mapTo(k, q[0], q[1], S.view[o].z) : null;
+  P.mark = null;
+  if (m && m[0] >= -0.5 && m[1] >= -0.5 && m[2] >= -0.5 && m[0] <= sc.size[0] - 0.5 && m[1] <= sc.size[1] - 0.5 && m[2] <= sc.size[2] - 0.5) {
+    const zm = clamp(Math.round(m[2]), 0, sc.size[2] - 1), here = zm === z, x = X(m[0]), y = Y(m[1]);
+    for (const [col, w] of [["rgba(0,0,0,.75)", 3.6], ["#35e0ff", 1.6]]) {
+      ctx.strokeStyle = col; ctx.lineWidth = w * u; ctx.setLineDash(here ? [] : [3 * u, 3 * u]); ctx.beginPath();
+      for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { ctx.moveTo(x + ax * 6 * u, y + ay * 6 * u); ctx.lineTo(x + ax * 16 * u, y + ay * 16 * u); }
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    if (!here) {
+      const text = tf(S.linked ? "ui.mark_slice_click" : "ui.mark_slice", { z: zm + 1 });
+      // a sentence wider than 40% of the picture is set on two lines, cut after its colon: it then fits beside the cross
+      // in every language instead of lying across the lesion the cross points at
+      const cut = text.search(/[:\uff1a]/), lines = ctx.measureText(text).width > 0.4 * W && cut > 0 ? [text.slice(0, cut + 1), text.slice(cut + 1).trim()] : [text];
+      const w = Math.max(...lines.map(x => ctx.measureText(x).width)), lh = 17 * u, right = x + 20 * u + w < W, left = x - 20 * u - w > 0;
+      const tx = right ? x + 20 * u : left ? x - 20 * u - w : Math.max(5 * u, Math.min(W - w - 5 * u, x - w / 2));
+      const ty = right || left ? y - 8 * u - (lines.length - 1) * lh / 2 : y > 60 * u ? y - 26 * u - (lines.length - 1) * lh : y + 38 * u;
+      P.labels.push(text); P.markNote = { x0: tx / u, x1: (tx + w) / u, width: W / u, lines: lines.length };
+      ctx.fillStyle = "rgba(0,0,0,.68)"; ctx.fillRect(tx - 4 * u, ty - 14 * u, w + 8 * u, lh * lines.length + 2 * u); ctx.fillStyle = "#35e0ff";
+      lines.forEach((line, i) => ctx.fillText(line, tx, ty + i * lh));
+    }
+    P.mark = { x: m[0], y: m[1], z: zm, here };
+  }
+  if (d && d.type === "box" && d.k === k) { ctx.strokeStyle = "#4da3ff"; ctx.lineWidth = 1.5 * u; ctx.setLineDash([5 * u, 3 * u]); ctx.strokeRect(X(d.x0), Y(d.y0), (d.x1 - d.x0) * g.kx, (d.y1 - d.y0) * g.ky); ctx.setLineDash([]); }
+  showInfo(k);
+}
+function showInfo(k) {
+  const P = PANES[k], sc = scanOf(k);
+  if (!sc) { P.info.textContent = ""; P.chip.hidden = true; return; }
+  const z = S.view[k].z;
+  if (+P.slider.max !== sc.size[2] - 1) P.slider.max = sc.size[2] - 1;
+  if (+P.slider.value !== z) P.slider.value = z;
+  P.info.textContent = tf("ui.info", { z: z + 1, n: sc.size[2], zoom: S.zoom.toFixed(1), w: Math.round(S.win.w), c: Math.round(S.win.c) }) + P.hover;
+  P.info.title = tf("ui.info_tip", { mm: (S.fieldMM / S.zoom / (P.cv.clientWidth || 1)).toFixed(2) });
+  const zs = S.linked ? null : suggested(k, middleOf(other(k)));  // scrolling on your own: the tool still says where it would put this scan
+  P.chip.hidden = zs === null || zs === z;
+  if (!P.chip.hidden) P.chip.textContent = tf("ui.aligned_slice", { n: zs + 1 });
+}
+function fit() {  // both scans are drawn as squares of one size, at one height on the screen: the largest that fits the smaller of the two panels
+  for (const k of KS) PANES[k].stage.style.marginTop = "";
+  const tops = KS.map(k => PANES[k].stage.getBoundingClientRect().top), low = Math.max(...tops);   // one panel has more above its picture (a wrapped header, the key to the colours)
+  KS.forEach((k, i) => { if (low - tops[i] > 0.5) PANES[k].stage.style.marginTop = (low - tops[i]) + "px"; });
+  const side = Math.max(120, Math.floor(Math.min(...KS.map(k => Math.min(PANES[k].stage.clientWidth, PANES[k].stage.clientHeight)))));
+  for (const k of KS) {
+    const P = PANES[k];
+    P.cv.style.width = P.cv.style.height = side + "px";
+    const px = Math.min(1600, Math.round(side * (window.devicePixelRatio || 1)));
+    if (P.cv.width !== px) P.cv.width = P.cv.height = px;
+  }
+  redraw();
+}
+
+// ---------------------------------------------------------------- cases
+
+async function loadLocale(lang) {
+  const L = await api("/api/locale/" + lang);
+  S.T = L.strings; S.lang = lang;
+  document.querySelectorAll("[data-t]").forEach(el => { el.textContent = t(el.dataset.t); });
+  document.querySelectorAll("[data-tp]").forEach(el => { el.placeholder = t(el.dataset.tp); });
+  document.querySelectorAll("[data-tt]").forEach(el => { el.title = t(el.dataset.tt); });
+  const sel = $("langSel"); sel.replaceChildren();
+  L.available.forEach(a => { const o = document.createElement("option"); o.value = a; o.textContent = (L.names && L.names[a]) || a; o.selected = a === lang; sel.append(o); });
+  document.documentElement.lang = lang; try { localStorage.setItem("ra.lang", lang); } catch (e) { /* private window: not remembered */ }
+  if (S.data) { renderSide(); renderOverlayControl(); KS.forEach(showLoader); redraw(); drawAlign(); }
+}
+
+async function loadCases() {  // the case menu: prepared examples, then the user's own cases
+  const list = await api("/api/cases"), sel = $("caseSel");
+  sel.replaceChildren();
+  for (const [preset, key] of [[true, "ui.examples"], [false, "ui.your_cases"]]) {
+    const items = list.filter(c => c.preset === preset); if (!items.length) continue;
+    const grp = document.createElement("optgroup"); grp.label = t(key);
+    items.forEach(c => { const o = document.createElement("option"); o.value = c.id; o.textContent = c.label + (c.n_lesions ? `  [${c.n_lesions} lesions]` : ""); grp.append(o); });
+    sel.append(grp);
+  }
+  if (S.cid) sel.value = S.cid;
+  return list;
+}
+
+async function openCase(cid) {
+  say(t("msg.loading_case"));
+  try {
+    const d = await api("/api/case/" + cid);
+    S.sel = null; setTool(null); S.jobError = null;
+    applyData(d);
+    say("");
+    focusFirst(d, new URLSearchParams(location.search).get("lesion"));
+  } catch (e) { say(e.message); }
+}
+function focusFirst(d, wanted) {  // show the first target (or a named lesion) in a window that suits where most lesions are
+  const lung = d.lesions.filter(l => (l.organ || "").includes("lung")).length;
+  if (d.lesions.length) setWindow(lung > d.lesions.length / 2 ? "lung" : "soft");
+  const first = d.lesions.find(l => l.id === wanted) || d.lesions.find(l => l.target) || d.lesions[0];
+  if (first) select(first.id);
+}
+
+function applyData(d) {  // take a case record from the server and bring the page in line with it
+  const switched = S.cid !== d.case_id;
+  if (switched) { closeAlign(); AL.shift = { x: 0, y: 0, z: 0 }; AL.suggested = false; }
+  S.data = d; S.cid = d.case_id; S.stamp++;
+  if ($("caseSel").value !== d.case_id) $("caseSel").value = d.case_id;
+  if (switched) { S.zoom = 1; S.runs = { baseline: {}, followup: {} }; S.runsKey = null; S.lesionRuns = null; S.lesionRunsKey = null; }
+  let ext = 0, fresh = false;
+  for (const k of KS) {
+    const sc = d.scans[k], key = sc ? `${d.case_id}|${k}|${sc.loaded_at || d.created}` : null, P = PANES[k];
+    if (V[k].key !== key) {
+      V[k] = newStore(); fresh = true;
+      if (sc) { Object.assign(V[k], { key, nx: sc.size[0], ny: sc.size[1], nz: sc.size[2] }); S.view[k] = { z: sc.size[2] >> 1, cx: (sc.size[0] - 1) / 2, cy: (sc.size[1] - 1) / 2 }; setupPane(k, sc.size[0], sc.size[1]); P.wantLoader = false; }
+      else setupPane(k, 1, 1);
+    }
+    if (sc) ext = Math.max(ext, sc.size[0] * sc.spacing_mm[0], sc.size[1] * sc.spacing_mm[1]);
+    P.name.textContent = sc ? [sc.meta.original_name, sc.meta.StudyDate].filter(Boolean).join("  ") : "";
+    P.name.title = P.name.textContent;
+    showLoader(k);
+  }
+  S.fieldMM = ext || 400;
+  const reg = d.registration, ckey = reg && d.scans.baseline ? `${V.baseline.key}|${reg.computed_at || d.created}` : null;
+  if (V.change.key !== ckey) {  // the alignment is new: the change layer is fetched again and the follow-up scan follows it
+    V.change = newStore(); V.fitted = newStore(); PANES.baseline.imgKey = null; fresh = true;
+    if (ckey) for (const name of ["change", "fitted"]) Object.assign(V[name], { key: ckey, nx: V.baseline.nx, ny: V.baseline.ny, nz: V.baseline.nz });
+  }
+  if (fresh && S.linked) { const zo = suggested("followup", middleOf("baseline")); if (zo !== null) { S.view.followup.z = zo; S.paired = { b: S.view.baseline.z, f: zo }; } }
+  S.roles = { baseline: new Map(), followup: new Map() };
+  for (const l of d.lesions) for (const k of KS) {
+    const side = l[k]; if (!side) continue;
+    const role = l.target ? "target" : l.match === "new" ? "new" : side.status === "proposed" ? "check" : "other";
+    for (const v of side.labels || []) S.roles[k].set(v, { id: l.id, role });
+  }
+  if (S.sel && !d.lesions.some(l => l.id === S.sel)) S.sel = null;
+  const key = d.case_id + "|" + d.version;
+  if (S.runsKey !== key) fetchOutlines(key);
+  if (overlayNow() === "lesions" && S.lesionRunsKey !== key) fetchLesionChange(key);
+  renderSide(); renderOverlayControl(); renderSteps(); fit(); pump(); watchJob();
+  if (AL.open && !alignKey() && !busy()) closeAlign();
+  if (AL.open) fetchAlignView();
+  fetchPointMap();
+}
+async function fetchOutlines(key) {
+  const cid = S.cid;
+  try { const o = await api(`/api/case/${cid}/outlines`); if (cid !== S.cid) return; S.runs = { baseline: o.baseline, followup: o.followup }; S.runsKey = key; redraw(); }
+  catch (e) { say(e.message); }
+}
+async function fetchLesionChange(key) {
+  const cid = S.cid;
+  try { const o = await api(`/api/case/${cid}/lesionchange`); if (cid !== S.cid) return; S.lesionRuns = o.runs; S.lesionRunsKey = key; PANES.baseline.imgKey = null; redraw("baseline"); }
+  catch (e) { say(e.message); }
+}
+
+let pollTimer = 0, tickTimer = 0;
+const busy = () => !!(S.data && S.data.job && S.data.job.state === "running");
+function watchJob() {  // slow steps run on the server; ask how they are getting on
+  clearTimeout(pollTimer); renderJob();
+  if (!busy()) return;
+  pollTimer = setTimeout(async () => {
+    const cid = S.cid;
+    try {
+      const r = await api(`/api/case/${cid}/job`); if (cid !== S.cid) return;
+      const ended = !r.job || r.job.state !== "running";
+      if (ended || r.version !== S.data.version) {  // finished, or a part of the result is ready to show
+        const d = await api("/api/case/" + cid); if (cid !== S.cid) return;
+        if (ended) { S.jobError = r.job && r.job.state === "error" ? r.job : null; openDetails(); loadCases(); }
+        applyData(d);
+        if (ended && r.job && r.job.kind === "lesions" && r.job.state === "done" && !S.sel) focusFirst(d);   // lesions were just found: go to the first target
+        if (ended && r.job && r.job.kind !== "lesions" && d.registration && d.registration.verdict === "probably wrong") openAlign();   // the tool could not line the scans up: show it and ask
+      } else { S.data.job = r.job; watchJob(); }
+    } catch (e) { say(e.message); watchJob(); }
+  }, 700);
+}
+function stepText(what) { return what ? tf("undo.what." + what.key, what) : ""; }   // a change in words: "delete L3"
+function renderSteps() {  // the Undo and Redo buttons say what they would take back or bring back
+  const h = (S.data && S.data.history) || {}, idle = !busy();
+  for (const [id, what, key] of [["btnUndoStep", h.undo, "ui.undo_tip"], ["btnRedoStep", h.redo, "ui.redo_tip"]]) {
+    const pending = id === "btnUndoStep" && AL.open && alMoved();   // a move on the Alignment tab that was not applied yet is the newest thing done
+    $(id).disabled = !idle || !(what || pending);
+    $(id).title = pending ? t("ui.undo_move_tip") : what ? tf(key, { what: stepText(what) }) : "";
+  }
+}
+async function stepBack(which) {  // which: "undo" or "redo"
+  if (!S.data || busy()) return;
+  if (which === "undo" && AL.open && alMoved()) { $("avUndo").click(); return; }
+  if (!((S.data.history || {})[which])) return;
+  try {
+    setTool(null);
+    const res = await post(`/api/case/${S.cid}/${which}`);
+    applyData(res.case);
+    const id = res.what && res.what.id;
+    if (id && res.case.lesions.some(l => l.id === id)) select(id);   // show what came back
+    say(tf(which === "undo" ? "msg.undone" : "msg.redone", { what: stepText(res.what) }));
+  } catch (e) { say(e.message); }
+}
+function renderJob() {
+  const j = S.data && S.data.job, el = $("job");
+  clearInterval(tickTimer); el.replaceChildren(); el.className = "";
+  if (busy()) {
+    const sp = document.createElement("span"), tx = document.createElement("span"); sp.className = "spin"; el.append(sp, tx);
+    const show = () => { if (busy()) tx.textContent = `${said(S.data.job, "step")}  (${tf("msg.elapsed", { s: Math.max(0, Math.round((Date.now() - new Date(j.started).getTime()) / 1000)) })})`; };
+    show(); tickTimer = setInterval(show, 1000);
+  } else if (S.jobError) { el.className = "err"; el.textContent = tf("msg.job_failed", { error: said(S.jobError, "error") }); }
+  renderEnabled();
+}
+function openDetails() {  // after a scan was loaded or the alignment changed: show what the tool makes of the pair
+  $("detCompat").open = true;
+  for (const id of ["secCompat", "tabAlign"]) { const el = $(id); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+}
+async function waitIdle(cid) {  // a case does one slow step at a time
+  for (;;) {
+    if (cid !== S.cid) throw new Error("the case was changed");
+    const r = await api(`/api/case/${cid}/job`);
+    if (!r.job || r.job.state !== "running") return;
+    await sleep(500);
+  }
+}
+
+// ---------------------------------------------------------------- loading a scan into a panel
+
+function showLoader(k) {
+  const P = PANES[k], empty = !scanOf(k);
+  P.loader.hidden = !(empty || P.wantLoader);
+  $("ltitle_" + k).textContent = tf(empty ? "ui.no_scan" : "ui.load_title", { which: t("ui." + k).toLowerCase() });
+  $("lclose_" + k).hidden = empty;
+  $("load_" + k).classList.toggle("on", P.wantLoader && !empty);
+}
+async function droppedFiles(dt) {  // files, or every file inside dropped folders
+  const entries = [...(dt.items || [])].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+  if (!entries.length) return [...dt.files];
+  const out = [];
+  const walk = async e => {
+    if (e.isFile) out.push(await new Promise((res, rej) => e.file(res, rej)));
+    else if (e.isDirectory) { const rd = e.createReader(); for (;;) { const batch = await new Promise((res, rej) => rd.readEntries(res, rej)); if (!batch.length) break; for (const c of batch) await walk(c); } }
+  };
+  for (const e of entries) await walk(e);
+  return out;
+}
+let loadChain = Promise.resolve();
+function loadScan(k, src) {  // one scan is loaded at a time; a second one waits its turn
+  const status = (text, err) => { const el = $("lstatus_" + k); el.textContent = text || ""; el.classList.toggle("err", !!err); };
+  PANES[k].wantLoader = true; showLoader(k); status(t("msg.waiting"));
+  loadChain = loadChain.then(() => doLoadScan(k, src, status)).catch(e => status(e.message, true));
+  return loadChain;
+}
+async function doLoadScan(k, src, status) {
+  const files = src.files ? src.files.filter(f => f.name && !f.name.startsWith(".") && f.size > 0) : null;
+  if (files && !files.length) throw new Error(t("msg.no_files"));
+  let d = S.data;
+  if (!d || d.meta.preset || d.stage === "lesions") {  // examples and finished cases are not changed: the scan goes into a new case, next to the other panel's scan
+    status(t("msg.new_case"));
+    d = await post("/api/cases", d && d.scans[other(k)] ? { from: d.case_id, keep: other(k) } : {});
+    S.sel = null; setTool(null); S.jobError = null;
+    await loadCases(); applyData(d); PANES[k].wantLoader = true; showLoader(k);
+  }
+  const cid = d.case_id, body = {}, thick = parseFloat($("thick_" + k).value);
+  if (files) {
+    await api(`/api/case/${cid}/upload/${k}`, { method: "DELETE" });
+    let done = 0; const queue = files.map((f, i) => [f, i]);
+    status(tf("msg.sending", { done, total: files.length }));
+    const worker = async () => {
+      for (let it = queue.shift(); it; it = queue.shift()) {
+        const r = await fetch(`/api/case/${cid}/upload/${k}/${it[1]}?name=${enc(it[0].name)}`, { method: "PUT", body: it[0] });
+        if (!r.ok) { let m = r.statusText; try { m = errText(await r.json()) || m; } catch (e) {} throw new Error(m); }
+        status(tf("msg.sending", { done: ++done, total: files.length }));
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(4, files.length) }, worker));
+    const dir = (files[0].webkitRelativePath || "").split("/")[0];
+    body.name = files.length > 1 ? (dir || `${files.length} files`) : files[0].name;
+  } else body.path = src.path;
+  if (thick > 0) body.slice_thickness = thick;
+  status(t("msg.waiting")); await waitIdle(cid);
+  status(t("msg.reading"));
+  const res = await post(`/api/case/${cid}/scan/${k}`, body);
+  status(""); PANES[k].wantLoader = false;
+  if (cid === S.cid) applyData(res);
+  await waitIdle(cid).catch(() => {});
+}
+
+// ---------------------------------------------------------------- side panel
+
+function sideOf(l, k) { return l[k] && l[k].parts && l[k].parts.length ? l[k] : null; }
+function mainPart(side) { return side.parts.reduce((a, b) => (b.long_mm > a.long_mm ? b : a)); }
+function fuText(l) {
+  const f = l.followup; if (!f) return "-";
+  if (f.status === "gone" || f.status === "too_small" || f.status === "not_found") return t("status." + f.status);
+  if (f.status === "proposed") { const sp = document.createElement("span"); sp.className = "proposed"; sp.textContent = fmt(l.followup_proposed_mm); sp.title = t("ui.proposed_tip"); return sp; }
+  return mmCell(l, "followup");
+}
+function mmCell(l, k) {  // a diameter in the list; one the physician drew by hand is marked, with what the tool's outline gave
+  const v = fmt(l[k + "_mm"]); if (!l[k + "_by_hand"]) return v;
+  const sp = document.createElement("span"); sp.className = "hand"; sp.textContent = v;
+  sp.title = l[k + "_tool_mm"] === null || l[k + "_tool_mm"] === undefined ? t("ui.by_hand_only") : tf("ui.by_hand_tip", { mm: fmt(l[k + "_tool_mm"]) });
+  return sp;
+}
+const axisOf = l => (l.type === "node" ? "short" : "long");
+function linesOf(l, k) {  // the diameters of one lesion on one scan; a line the physician drew takes the place of the tool's
+  const side = sideOf(l, k), out = [];
+  if (side && side.status !== "gone" && side.status !== "too_small") side.parts.forEach((p, i) => {
+    for (const axis of ["long", "short"]) {
+      const h = p.hand && p.hand[axis];
+      if (h) out.push({ id: l.id, k, axis, part: i, p0: h.p0, p1: h.p1, z: h.slice, mm: h.mm, hand: true, p });
+      else if (p[axis + "_p0"] && p[axis + "_p1"]) out.push({ id: l.id, k, axis, part: i, p0: p[axis + "_p0"], p1: p[axis + "_p1"], z: p.slice, mm: p[axis + "_mm"], hand: false, p });
+    }
+  });
+  const m = l[k] && l[k].look_here;  // where the alignment puts a baseline line drawn by hand: a place to measure, not a measurement
+  if (m) out.push({ id: l.id, k, axis: m.axis, part: null, p0: m.p0, p1: m.p1, z: m.slice, mm: null, marker: true, base: m.baseline_mm });
+  return out;
+}
+const MIN_LINE_MM = 2, AWAY_MM = 10;  // shorter is a slip of the mouse; farther than this from the lesion's outline may be the wrong lesion
+function awayFrom(l, k, z, a, b) {  // how far a line is from the outline of a lesion on this scan, in mm (0: touches its box; null: no outline)
+  const side = l[k]; if (!side || !side.labels || !side.labels.length) return null;
+  const sp = S.data.scans[k].spacing_mm, gap = (v, lo, hi) => Math.max(lo - v, 0, v - hi);
+  let best = Infinity;
+  for (const p of side.parts) for (let i = 0; i <= 10; i++) {
+    const x = a[0] + (b[0] - a[0]) * i / 10, y = a[1] + (b[1] - a[1]) * i / 10;
+    best = Math.min(best, Math.hypot(gap(x, p.bbox_min[0], p.bbox_max[0]) * sp[0], gap(y, p.bbox_min[1], p.bbox_max[1]) * sp[1], gap(z, p.bbox_min[2], p.bbox_max[2]) * sp[2]));
+  }
+  return best;
+}
+function lineMM(k, a, b) { const sp = S.data.scans[k].spacing_mm; return Math.hypot((b[0] - a[0]) * sp[0], (b[1] - a[1]) * sp[1]); }
+
+function renderSide() {
+  const d = S.data, r = d.response_preview || {}, tg = d.targets, has = d.stage === "lesions";
+  // can the scans be compared
+  // What needs a look comes first, each with a word saying what it is and a line saying why it matters; what was checked and is fine follows, smaller;
+  // what the tool does not check at all is last and is not counted as a note about this pair.
+  const cp = $("compat"); cp.replaceChildren();
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const of = lv => d.compatibility.filter(c => c.level === lv), cap1 = x => x.charAt(0).toUpperCase() + x.slice(1);
+  const stop = x => cap1(x) + (/[.?!\u3002\uff1f\uff01]$/.test(x) ? "" : t("punct.period")), lower = x => x.toLowerCase();
+  const row = c => {
+    const div = el("div", "cf cf-" + c.level), loud = c.level === "warning" || c.level === "note"; div.dataset.item = c.item; div.dataset.level = c.level;
+    div.append(loud ? el("span", "cftag", t("compat." + c.level)) : el("span", "dot" + (c.level === "ok" ? " lv-ok" : "")), el("b", "", said(c, "item") + t("punct.colon")), said(c, "text"));
+    if (c.why && !loud) div.append(t("punct.period") + t("punct.gap") + stop(said(c, "why")));
+    else if (c.why) {
+      const why = el("div", "cfwhy", stop(said(c, "why")));
+      if (c.see === "alignment" && d.registration && d.scans.baseline && d.scans.followup) { const a = el("button", "cflink", t("compat.see_alignment")); a.type = "button"; a.addEventListener("click", openAlign); why.append(a); }
+      div.append(why);
+    }
+    return div;
+  };
+  const loud = [...of("warning"), ...of("note")], fine = of("ok"), skipped = of("unchecked");
+  for (const c of [...loud, ...skipped]) cp.append(row(c));
+  if (fine.length) {  // what is fine is named in one line while something above it needs a look, and shown in full when nothing does; a click on the line decides otherwise, and that choice is kept
+    const box = el("details", "cffine"), sum = el("summary", "", tf("compat.fine_head", { n: fine.length })), names = el("span", "cfnames", t("punct.colon") + fine.map(c => lower(said(c, "item"))).join(t("punct.comma")));
+    sum.append(names); box.append(sum); const list = el("div"); for (const c of fine) list.append(row(c)); box.append(list);
+    box.open = S.fineOpen === null ? !loud.length : S.fineOpen;
+    box.addEventListener("toggle", () => { if (box.isConnected) S.fineOpen = box.open; });
+    cp.append(box);
+  }
+  const nw = of("warning").length, nn = of("note").length, cb = $("compatBadge");
+  cb.textContent = [nw ? tn("compat.warnings", nw) : "", nn ? tn("compat.notes", nn) : ""].filter(Boolean).join(t("punct.comma")) || t("ui.compat_ok");
+  cb.className = "pill lv-" + (nw ? "warning" : nn ? "note" : "ok");
+  cb.title = nw || nn ? t("ui.compat_tip") : "";
+  $("compatSkipped").textContent = skipped.length ? tf("compat.not_checked", { what: skipped.map(c => lower(said(c, "item"))).join(t("punct.comma")) }) : "";   // what the tool did not look at is said next to the count, so "no problems found" does not claim more than was checked
+  const reg = d.registration, both = !!(d.scans.baseline && d.scans.followup);
+  // draft category
+  $("category").replaceChildren();
+  if (has && r.category) { $("category").append(el("span", "catcode", r.category), el("span", "catname", t("cat." + r.category)), tg.confirmed ? "" : el("span", "catnote", t("ui.not_confirmed"))); } else $("category").textContent = "-";
+  $("category").style.color = tg.confirmed ? "var(--ok)" : "var(--target)";
+  const signed = v => (v === null || v === undefined ? "-" : (v > 0 ? "+" : v < 0 ? "\u2212" : "") + Math.abs(v).toFixed(1));
+  $("sums").textContent = r.baseline_sum_mm === undefined ? "" :
+    tf("ui.sums", { b: fmt(r.baseline_sum_mm), f: fmt(r.followup_sum_mm), pb: signed(r.change_vs_baseline_pct), pn: signed(r.change_vs_nadir_pct) }) + gap()
+    + tn("ui.n_targets", r.n_targets) + (r.n_unmeasured ? t("punct.comma") + tn("ui.n_unmeasured", r.n_unmeasured) : "") + t("punct.period");
+  $("reason").textContent = has && r.reason ? stop(said(r, "reason")) : "";
+  $("problems").textContent = (tg.problems_m || tg.problems || []).map(x => stop(tm(x))).join(t("punct.gap"));
+  $("confirmed").textContent = tg.confirmed ? tf("ui.confirmed_by", { who: tg.confirmed_by }) : "";
+  $("btnConfirm").textContent = tg.confirmed ? t("ui.reopen") : t("ui.confirm");
+  // lesions
+  $("needScans").hidden = both;
+  $("findBox").hidden = !(both && reg && !d.lesions.length);
+  $("counts").textContent = Object.entries(d.counts || {}).filter(e => e[1]).map(e => tf("job.count", { n: e[1], what: t("match." + e[0]) })).join(t("punct.comma"));
+  const rows = $("rows"); rows.replaceChildren();
+  d.lesions.filter(l => S.filter === "all" || (S.filter === "targets" && l.target) || (S.filter === "new" && l.match === "new") || (S.filter === "check" && l.match === "check"))
+    .forEach(l => {
+      const tr = document.createElement("tr"); tr.dataset.id = l.id; if (l.id === S.sel) tr.className = "sel";
+      const cb2 = document.createElement("input"); cb2.type = "checkbox"; cb2.checked = !!l.target; cb2.disabled = !l.baseline;
+      cb2.addEventListener("click", ev => { ev.stopPropagation(); edit(l.id, { target: cb2.checked }); });
+      const cells = [cb2, l.id, tw("organ", l.organ), t(l.type === "node" ? "type.node" : "type.other"), mmCell(l, "baseline"), fuText(l), fmt(l.change_pct), t("match." + l.match)];
+      cells.forEach((c, i) => { const td = document.createElement("td"); if (i === 2) td.className = "organ"; if (i >= 4 && i <= 6) td.className = "num"; if (i === 7) td.className = "m-" + l.match.replace(" ", ""); td.append(c); tr.append(td); });
+      tr.title = stop(said(l, "match_how")) + (l.eligibility ? t("punct.gap") + stop(tf("ui.at_baseline", { what: tw("elig", l.eligibility) })) : "");
+      tr.addEventListener("click", () => { if (S.tool && S.tool.kind === "link" && l.id !== S.tool.lesion) linkWith(l.id); else select(l.id); });
+      rows.append(tr);
+    });
+  const l = S.sel ? d.lesions.find(x => x.id === S.sel) : null;
+  $("selId").textContent = l ? l.id : "-";
+  if (l) { $("selType").value = l.type; $("selOrgan").value = tw("organ", l.organ); }
+  renderEnabled();
+}
+function renderEnabled() {  // which controls make sense right now
+  const d = S.data; if (!d) return;
+  const idle = !busy(), both = !!(d.scans.baseline && d.scans.followup), reg = !!d.registration, has = d.stage === "lesions";
+  const l = S.sel ? d.lesions.find(x => x.id === S.sel) : null, b = l && sideOf(l, "baseline"), f = l && sideOf(l, "followup");
+  const set = (id, on) => { $(id).disabled = !on; };
+  renderAlign();
+  document.querySelectorAll(".needidle").forEach(el => { el.disabled = !idle; });
+  document.querySelectorAll("#findBox button").forEach(el => { el.disabled = !idle; });
+  set("btnDraw", idle && (d.scans.baseline || d.scans.followup)); set("btnMeasure", idle && (d.scans.baseline || d.scans.followup));
+  set("btnConfirm", idle && has); set("btnReport", idle && has);
+  for (const id of ["selType", "selOrgan", "btnDelete", "btnRedo", "btnMeasureSel"]) set(id, idle && !!l);
+  $("btnTool").hidden = !(l && handScans(l).length); set("btnTool", idle);
+  set("btnAccept", idle && !!(l && l.followup && l.followup.status === "proposed"));
+  set("btnGone", idle && !!(l && l.baseline)); set("btnSmall", idle && !!(l && l.baseline));
+  set("btnLinkLesion", idle && !!l && (!!b !== !!(f && l.followup.status === "measured")));
+  set("btnUnlink", idle && !!(b && l.followup && ((l.followup.labels && l.followup.labels.length) || (l.followup.parts && l.followup.parts.length))));
+  $("btnDelCase").hidden = !!d.meta.preset; set("btnDelCase", idle);
+  document.querySelectorAll("#ovl button").forEach(el => { el.disabled = !reg; });
+  $("fitSw").hidden = !reg;
+  renderFitted();
+}
+const handScans = l => KS.filter(k => l[k] && l[k].by_hand && l[k].labels && l[k].labels.length);  // scans where a hand-drawn line overrides an outline
+function renderOverlayControl() {  // the change layer: an on/off switch on the baseline panel, with a key to the colours
+  const ov = overlayNow(), lg = $("legend");
+  document.querySelectorAll("#ovl button").forEach(el => el.classList.toggle("on", el.dataset.ov === ov));
+  $("ovl").classList.toggle("live", ov !== "off");
+  lg.hidden = ov === "off"; lg.replaceChildren();
+  const sw = (col, key) => { const s = document.createElement("span"), c = document.createElement("span"); c.className = "sw"; c.style.background = col; s.append(c, t(key)); return s; };
+  if (ov === "image") {
+    const lab = document.createElement("label"), rng = document.createElement("input"), val = document.createElement("span");
+    rng.type = "range"; rng.min = 30; rng.max = 200; rng.step = 10; rng.value = S.thr; rng.style.verticalAlign = "middle"; val.textContent = ` ${S.thr} HU`;
+    rng.addEventListener("input", () => { S.thr = +rng.value; val.textContent = ` ${S.thr} HU`; redraw("baseline"); });
+    lab.append(t("ui.legend_threshold") + " ", rng, val);
+    lg.append(sw("rgb(255,60,40)", "ui.legend_denser"), sw("rgb(40,120,255)", "ui.legend_less"), lab);
+  } else if (ov === "lesions") lg.append(sw("rgb(40,120,255)", "ui.legend_base_only"), sw("rgb(200,200,200)", "ui.legend_both"), sw("rgb(255,60,40)", "ui.legend_fu_only"));
+}
+function renderFitted() {  // the switch between the baseline scan and the follow-up reshaped to fit it, and the note over the picture
+  const on = fittedNow();
+  document.querySelectorAll("#fitSw button").forEach(el => el.classList.toggle("on", (el.dataset.fit === "1") === on));
+  $("fitNote").hidden = !on;
+}
+function setFitted(on) {
+  S.fitted = !!on; renderFitted(); pump(); redraw("baseline");
+}
+function setOverlay(ov) {
+  S.overlay = ov; renderOverlayControl(); fit(); pump();
+  if (overlayNow() === "lesions" && S.lesionRunsKey !== S.cid + "|" + S.data.version) fetchLesionChange(S.cid + "|" + S.data.version);
+  redraw("baseline");
+}
+
+function toMarker(l) {  // show the place on the follow-up scan where a hand-drawn baseline line falls
+  const m = l.followup && l.followup.look_here; if (!m || !scanOf("followup")) return false;
+  const mx = (m.p0[0] + m.p1[0]) / 2, my = (m.p0[1] + m.p1[1]) / 2, lines = scanOf("baseline") ? linesOf(l, "baseline").filter(o => o.axis === m.axis) : [];
+  const b = lines.find(o => o.hand) || lines[0];
+  let cx = mx, cy = my;
+  if (b) {  // the marker goes to the same spot of its panel as the line has on the baseline panel, so the two panels go on showing the same place
+    const sb = S.data.scans.baseline.spacing_mm, sf = S.data.scans.followup.spacing_mm;
+    cx = mx - ((b.p0[0] + b.p1[0]) / 2 - S.view.baseline.cx) * sb[0] / sf[0];
+    cy = my - ((b.p0[1] + b.p1[1]) / 2 - S.view.baseline.cy) * sb[1] / sf[1];
+  }
+  S.view.followup = { z: m.slice, cx, cy };
+  return true;
+}
+function select(id, recentre = true) {
+  S.sel = id; const l = S.data.lesions.find(x => x.id === id); if (!l) return;
+  if (recentre) {
+    const b = sideOf(l, "baseline"), f = sideOf(l, "followup");
+    let small = 1e9;
+    const go = (k, side) => {  // to the slice of the diameter that counts: the physician's line may be on another slice than the tool's
+      const p = mainPart(side), ln = linesOf(l, k).find(o => o.part === side.parts.indexOf(p) && o.axis === axisOf(l));
+      S.view[k] = { z: ln ? ln.z : p.slice, cx: (p.bbox_min[0] + p.bbox_max[0]) / 2, cy: (p.bbox_min[1] + p.bbox_max[1]) / 2 }; small = Math.min(small, side.long_mm || side.short_mm || 30);
+    };
+    if (b) go("baseline", b);
+    if (f) go("followup", f);
+    const carry = (from, to) => {  // no outline on the other scan: show the aligned level and the same position in millimetres
+      if (!scanOf(to)) return;
+      const zs = suggested(to, middleOf(from)), a = S.data.scans[from], c = S.data.scans[to];   // paired at the lesion, which is now the middle of its panel
+      if (zs !== null) S.view[to].z = zs;
+      S.view[to].cx = (S.view[from].cx - a.size[0] / 2) * a.spacing_mm[0] / c.spacing_mm[0] + c.size[0] / 2;
+      S.view[to].cy = (S.view[from].cy - a.size[1] / 2) * a.spacing_mm[1] / c.spacing_mm[1] + c.size[1] / 2;
+    };
+    if (b && !f) carry("baseline", "followup");
+    if (f && !b) carry("followup", "baseline");
+    if (!f) toMarker(l);
+    S.zoom = small < 25 ? 3 : small < 60 ? 2 : 1;
+  }
+  renderSide(); redraw(); pump();
+  const row = document.querySelector(`tr[data-id="${CSS.escape(id)}"]`); if (row) row.scrollIntoView({ block: "nearest" });
+}
+
+// ---------------------------------------------------------------- Alignment tab: two skeletons, drag one onto the other
+
+const alignKey = () => { const d = S.data, r = d && d.registration; return r && d.scans.baseline && d.scans.followup ? `${d.case_id}|${r.computed_at || d.created}` : null; };
+const alMoved = () => !!(AL.shift.x || AL.shift.y || AL.shift.z);
+function openAlign() {  // the Alignment tab
+  if (AL.open || !S.data || !alignKey()) return;
+  AL.open = true; setTool(null); document.body.classList.add("on-align");
+  $("alignView").hidden = false; $("toolbar").hidden = true; $("panes").hidden = true;
+  renderAlign(); fetchAlignView(); fitAlign();
+}
+function closeAlign() {  // back to the Scans tab; a move that was not applied yet is still there on return
+  if (!AL.open) return;
+  AL.open = false; AL.drag = null; document.body.classList.remove("on-align");
+  $("alignView").hidden = true; $("toolbar").hidden = false; $("panes").hidden = false;
+  if (S.data) { renderAlign(); fit(); }
+}
+function boxOf(a, w, h) {  // the part of a picture a scan covers
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) if (a[i]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  return x1 < 0 ? null : [x0, y0, x1 + 1, y1 + 1];
+}
+async function fetchAlignView() {  // the skeleton pictures belong to one alignment; a new alignment brings new ones
+  const key = alignKey();
+  if (!key) { AL.data = null; AL.key = null; drawAlign(); return; }
+  if (AL.key === key || AL.want === key) return;
+  AL.want = key; renderAlign();
+  try {
+    const o = await api(`/api/case/${S.cid}/alignview`);
+    if (alignKey() !== key) return;
+    const bytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    const data = { spacing_mm: o.spacing_mm, rows: o.rows };
+    for (const name of ["front", "side"]) {
+      const v = o[name], cv = document.createElement("canvas"); cv.width = v.w; cv.height = v.h;
+      const ctx = cv.getContext("2d"), img = ctx.createImageData(v.w, v.h), B = bytes(v.baseline), F = bytes(v.followup);
+      data[name] = { w: v.w, h: v.h, baseline: B, followup: F, cv, ctx, img, px: new Uint32Array(img.data.buffer), box: { baseline: boxOf(B, v.w, v.h), followup: boxOf(F, v.w, v.h) } };
+    }
+    AL.data = data; AL.key = key; AL.shift = { x: 0, y: 0, z: 0 }; AL.suggested = false;
+  } catch (e) { say(e.message); }
+  finally { if (AL.want === key) AL.want = null; }
+  renderAlign(); fitAlign();
+}
+function fitAlign() {  // both pictures at the same scale, as large as the space allows
+  if (!AL.open || !AL.data) return;
+  const st = $("avstage_front"), w = Math.max(AL.data.front.w, AL.data.side.w), h = AL.data.front.h;
+  const k = Math.max(0.5, Math.min((st.clientWidth - 6) / w, (st.clientHeight - 6) / h)), dpr = window.devicePixelRatio || 1;
+  AL.scale = k;
+  for (const name of ["front", "side"]) {
+    const v = AL.data[name], cv = $("av_" + name);
+    cv.style.width = Math.round(v.w * k) + "px"; cv.style.height = Math.round(v.h * k) + "px";
+    cv.width = Math.round(v.w * k * dpr); cv.height = Math.round(v.h * k * dpr);
+  }
+  drawAlign();
+}
+function alShiftPx(name) { const sp = AL.data.spacing_mm; return [Math.round((name === "front" ? AL.shift.x : AL.shift.y) / sp), Math.round(-AL.shift.z / sp)]; }
+function drawAlign() {
+  AL.raf = 0;
+  if (!AL.open) return;
+  for (const name of ["front", "side"]) {
+    const cv = $("av_" + name), ctx = cv.getContext("2d");
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, cv.width, cv.height);
+    if (!AL.data) continue;
+    const v = AL.data[name], w = v.w, h = v.h, B = v.baseline, F = v.followup, px = v.px, [du, dv] = alShiftPx(name);
+    for (let r = 0, i = 0; r < h; r++) {
+      const fr = r - dv, rowIn = fr >= 0 && fr < h;
+      for (let c = 0; c < w; c++, i++) {
+        const fc = c - du, b = B[i], f = rowIn && fc >= 0 && fc < w ? F[fr * w + fc] : 0;
+        let m = 0, g = 0;
+        if (b && f) { m = b - 1; g = f - 1; }        // both scans cover this spot: baseline magenta + follow-up green = white where the bones agree
+        else if (b) m = (b - 1) >> 1;                // only one scan reaches here: its bones, dimmed
+        else if (f) g = (f - 1) >> 1;
+        px[i] = rgba(m, g, m);
+      }
+    }
+    v.ctx.putImageData(v.img, 0, 0);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(v.cv, 0, 0, cv.width, cv.height);
+    const k = cv.width / w, u = cv.width / (cv.clientWidth || cv.width);
+    ctx.font = `${Math.round(12 * u)}px system-ui, sans-serif`; ctx.lineWidth = 1.5 * u; ctx.setLineDash([6 * u, 4 * u]);
+    const frame = (box, ox, oy, col, label, top) => {  // where each scan begins and ends
+      if (!box) return;
+      const x = (box[0] + ox) * k, y = (box[1] + oy) * k, bw = (box[2] - box[0]) * k, bh = (box[3] - box[1]) * k;
+      ctx.strokeStyle = ctx.fillStyle = col; ctx.strokeRect(x, y, bw, bh);
+      ctx.fillText(label, x + 2 * u, top ? Math.max(13 * u, y - 5 * u) : (y + bh + 17 * u <= cv.height ? y + bh + 14 * u : Math.min(cv.height, y + bh) - 6 * u));
+    };
+    frame(v.box.baseline, 0, 0, "#ff7dff", t("al.legend_base"), true);
+    frame(v.box.followup, du, dv, "#6dff6d", t("al.legend_fu"), false);
+    ctx.setLineDash([]);
+    // the slice that is open on the Scans tab, one line per scan in that scan's colour: where both scans show the same level the two lines fall together
+    const rows = AL.data.rows, lines = [];
+    if (rows) for (const [scan, col, shift] of [["baseline", "#ff7dff", 0], ["followup", "#6dff6d", dv]]) {
+      if (!S.data.scans[scan]) continue;
+      const y = (rows[scan][0] + rows[scan][1] * S.view[scan].z + shift + 0.5) * k;
+      if (y >= 0 && y <= cv.height) lines.push({ scan, col, y });
+    }
+    const together = lines.length === 2 && Math.abs(lines[0].y - lines[1].y) < 1.5 * u, gap = sliceGap();
+    ctx.globalCompositeOperation = "lighter"; ctx.lineWidth = 1.5 * u;
+    for (const ln of lines) {  // dashed: the follow-up scan has no slice at the level of the baseline slice, the line shows its first or last one
+      ctx.setLineDash(ln.scan === "followup" && gap && gap.ends ? [6 * u, 5 * u] : []);
+      ctx.strokeStyle = ln.col; ctx.beginPath(); ctx.moveTo(0, ln.y); ctx.lineTo(cv.width, ln.y); ctx.stroke();
+    }
+    ctx.setLineDash([]); ctx.globalCompositeOperation = "source-over";
+    lines.forEach((ln, i) => {  // the baseline slice number on the left, the follow-up one on the right with what the distance between the lines means; the lower line has its text below it
+      const txt = ln.scan === "followup" && gap ? gap.text : tf("al.slice", { z: S.view[ln.scan].z + 1 }), below = !together && lines.length === 2 && ln.y > lines[1 - i].y;
+      const left = ln.scan === "baseline", tx = left ? 4 * u : cv.width - 4 * u, ty = below ? Math.min(cv.height - 3 * u, ln.y + 14 * u) : Math.max(12 * u, ln.y - 5 * u), tw = ctx.measureText(txt).width;
+      ctx.fillStyle = "rgba(0,0,0,0.62)"; ctx.fillRect(left ? tx - 3 * u : tx - tw - 3 * u, ty - 11 * u, tw + 6 * u, 14 * u);   // a dark backing, so the words can be read on top of the bones
+      ctx.fillStyle = ln.col; ctx.textAlign = left ? "left" : "right"; ctx.fillText(txt, tx, ty);
+    });
+    ctx.textAlign = "left";
+  }
+}
+function sliceGap() {  // how far the open follow-up slice is from the level of the open baseline slice by the bones, and the words for it on the follow-up line
+  const d = S.data, f = d && d.scans.followup, rows = AL.data && AL.data.rows;
+  if (!f || !d.scans.baseline || !d.pairing || !rows) return null;
+  const zf = S.view.followup.z, zb = S.view.baseline.z, level = byBones("followup", zb), n = f.size[2], dz = f.spacing_mm[2];
+  if (level < -0.5 || level > n - 0.5) return { ends: true, mm: null, text: tf("al.slice_end", { z: zf + 1 }) };
+  const mm = (zf - level) * dz * (rows.followup[1] < 0 ? 1 : -1), size = Math.round(Math.abs(mm));   // above zero: towards the head
+  if (Math.abs(mm) < Math.max(3, 0.75 * dz)) return { ends: false, mm, text: tf("al.slice", { z: zf + 1 }) };
+  const soft = linkMode() === "soft" && S.paired && S.paired.b === zb && S.paired.f === zf;   // the page itself put the two scans on these slices, following the soft tissue
+  return { ends: false, mm, text: tf(soft ? "al.slice_soft" : "al.slice_apart", { z: zf + 1, mm: size, way: t(mm > 0 ? "al.higher" : "al.lower") }) };
+}
+function renderAlign() {  // everything about the alignment that is not the pictures: the tab, the warning bar, the tab's texts and buttons
+  const d = S.data; if (!d) return;
+  renderSteps(); renderLink();
+  const reg = d.registration, both = !!(d.scans.baseline && d.scans.followup), verdict = reg ? (reg.verdict || "unknown") : null, idle = !busy();
+  const level = { "looks right": "ok", "uncertain": "note", "probably wrong": "warning" }[verdict] || "note";
+  const ab = $("alignBadge"); ab.textContent = reg ? t("align." + verdict) : t("ui.not_aligned"); ab.className = "pill lv-" + level;
+  $("tabAlign").disabled = !(reg && both); $("tabAlign").title = reg && both ? "" : t("tab.align_tip");
+  $("tabScans").classList.toggle("on", !AL.open); $("tabAlign").classList.toggle("on", AL.open);
+  const warn = !!reg && both && !AL.open && (verdict === "uncertain" || verdict === "probably wrong"), bar = $("alignBar");
+  if (bar.hidden === warn) { bar.hidden = !warn; requestAnimationFrame(fit); }
+  bar.classList.toggle("bad", verdict === "probably wrong");
+  if (warn) $("alignBarText").textContent = t("al.bar." + verdict);
+  const help = $("help"), hkey = AL.open ? "al.help" : "ui.help";   // the help under the lesion list is about the tab that is open
+  if (help.dataset.t !== hkey) { help.dataset.t = hkey; help.textContent = t(hkey); }
+  if (!AL.open) return;
+  const working = !idle && d.job.kind !== "lesions", moved = alMoved() && !working, opt = d.align_options || {}, placed = !!(reg && reg.placed);
+  const vd = $("avVerdict"), dot = document.createElement("span"), word = document.createElement("b"), notes = [], cap = w => w.charAt(0).toUpperCase() + w.slice(1);
+  dot.className = "dot";
+  if (moved) { vd.className = "lv-note"; word.textContent = t("al.preview"); notes.push(t("al.preview_detail")); }   // the pictures show the user's move, not the stored alignment
+  else if (reg) {
+    vd.className = "lv-" + level; word.textContent = cap(t("align." + verdict)); notes.push(t("al.verdict." + verdict));
+    const auto = d.registration_auto, a = auto && auto.bone_overlap, b = reg.bone_overlap;
+    if (placed && a != null && b != null && Math.abs(a - b) > 0.05) notes.push(tf(a > b ? "al.own_better" : "al.own_worse", { a: a.toFixed(2), b: b.toFixed(2) }));
+    if (reg.second_try_kept) notes.push(t("al.second_try"));
+    const pr = d.pairing;   // where the organs sit against the skeleton: the reason the two slice lines can be apart although the bones are lined up
+    if (pr && hasSoft() && pr.apart_at != null && Math.abs(pr.apart_max_mm) >= (pr.note_from_mm || 10)) {
+      notes.push(tf("al.organs", { mm: Math.round(Math.abs(pr.apart_max_mm)), way: t(pr.apart_max_mm > 0 ? "al.higher" : "al.lower") }));
+      if (linkMode() !== "off") notes.push(t("al.organs_" + linkMode()));
+    }
+  }
+  vd.replaceChildren(dot, word); $("avDetail").textContent = notes.join(gap());
+  $("avBusy").hidden = !(working || AL.want);
+  $("avBusyText").textContent = working ? t(d.align_hints && d.align_hints.length ? "al.working" : "al.working_auto") : t("al.loading");
+  const mm = v => Math.abs(Math.round(v)), sug = placed ? reg.suggestion : null, shifted = placed && ((reg.shifted_mm || 0) >= 0.5 || (reg.turned_deg || 0) >= 1);
+  const turn = (key, deg) => (deg >= 1 ? gap() + tf(key, { deg: Math.round(deg) }) : "");
+  $("avHow").textContent = working ? ""
+    : moved && AL.suggested ? tf("al.suggested", { mm: Math.round(sug ? sug.moved_mm : 0) }) + turn("al.suggested_turn", sug ? sug.turned_deg || 0 : 0)
+    : moved ? tf("al.moved", { x: mm(AL.shift.x), y: mm(AL.shift.y), z: mm(AL.shift.z) })
+    : shifted ? tf("al.placed_shifted", { mm: Math.round(reg.shifted_mm || 0) }) + turn("al.placed_turned", reg.turned_deg || 0)
+    : placed ? t("al.placed_exact") + (sug ? gap() + tf("al.suggestion", { mm: Math.round(sug.moved_mm) }) + turn("al.suggestion_turn", sug.turned_deg || 0) : "")
+    : reg ? t("al.how") : "";
+  $("avApply").hidden = $("avUndo").hidden = !moved; $("avApply").disabled = $("avUndo").disabled = !idle;
+  $("avSuggest").hidden = !sug || moved || working; $("avExact").hidden = !shifted || moved || working;
+  const guided = (d.align_hints || []).length > 0 || opt.deformable === false || opt.refine === false;
+  $("avAuto").hidden = !guided || working; $("avAuto").disabled = !idle; $("avAgain").disabled = !idle || moved;
+  $("chkDeform").checked = opt.deformable !== false; $("chkRefine").checked = opt.refine !== false;
+  $("chkDeform").disabled = $("chkRefine").disabled = !idle;
+  const lim = (reg && reg.verdict_limits) || [0.65, 0.74], pct = v => Math.round(100 * v);
+  $("avScore").textContent = reg && reg.bone_overlap != null ? (reg.bone_near != null ? tf("al.match", { pct: pct(reg.bone_near), good: pct(lim[1]), poor: pct(lim[0]), v: reg.bone_overlap.toFixed(2) }) : tf("al.score", { v: reg.bone_overlap.toFixed(2) }))
+    + (placed && reg.hint_policy ? gap() + cap(said(reg, "hint_policy")) + t("punct.period") : "")
+    + (placed && (reg.soft_moved_mm || 0) >= 0.5 ? gap() + tf("al.soft_moved", { mm: reg.soft_moved_mm.toFixed(0) }) : "")
+    + (reg.deformable && reg.bones_held && (reg.bones_were_moved_mm || 0) >= 1 ? gap() + tf("al.held", { mm: reg.bones_were_moved_mm.toFixed(0) }) : "")
+    + (reg.deformable && reg.bones_own && (reg.bones_apart_mm || 0) >= 5 ? gap() + tf("al.own", { mm: reg.bones_apart_mm.toFixed(0) }) : "") : "";
+}
+function alignWith(body) {  // align again; a drag that was not applied yet goes along
+  if (busy()) return;
+  if (alMoved()) body.place = { shift_mm: [AL.shift.x, AL.shift.y, AL.shift.z], suggestion: !!AL.suggested };
+  realign(body);
+}
+function alNudge(name, right, down) {  // move the follow-up skeleton by picture pixels
+  const sp = AL.data.spacing_mm, lim = v => clamp(Math.round(v / sp) * sp, -1500, 1500);
+  if (name === "front") AL.shift.x = lim(AL.shift.x + right * sp); else AL.shift.y = lim(AL.shift.y + right * sp);
+  AL.shift.z = lim(AL.shift.z - down * sp);
+}
+for (const name of ["front", "side"]) {
+  $("av_" + name).addEventListener("mousedown", ev => {
+    if (ev.button !== 0 || !AL.data || busy()) return;
+    ev.preventDefault(); AL.last = name; AL.suggested = false;
+    AL.drag = { name, sx: ev.clientX, sy: ev.clientY, from: { ...AL.shift } };
+    ev.target.classList.add("moving");
+  });
+  $("av_" + name).addEventListener("wheel", ev => {  // the wheel moves the slice lines, as it moves through the slices on the Scans tab; the line goes the way the wheel turns
+    ev.preventDefault(); if (!AL.data || !AL.data.rows || !S.data.scans.baseline) return;
+    const dy = (ev.deltaY || ev.deltaX) * (ev.deltaMode === 1 ? 33 : ev.deltaMode === 2 ? 300 : 1);
+    let steps;
+    if (Math.abs(dy) >= 50) { steps = Math.sign(dy) * Math.max(1, Math.round(Math.abs(dy) / 100)); AL.acc = 0; }   // a wheel notch
+    else { AL.acc = (AL.acc || 0) + dy; steps = Math.trunc(AL.acc / 25); AL.acc -= steps * 25; }                      // a trackpad
+    if (steps) alLevel(steps * (ev.shiftKey ? 5 : 1));
+  }, { passive: false });
+}
+function alLevel(down) {  // move the slice lines down the pictures by so many baseline slices
+  setSlice("baseline", S.view.baseline.z + down * (AL.data.rows.baseline[1] < 0 ? -1 : 1));
+}
+window.addEventListener("mousemove", ev => {
+  const g = AL.drag; if (!g) return;
+  AL.shift = { ...g.from };
+  alNudge(g.name, (ev.clientX - g.sx) / AL.scale, (ev.clientY - g.sy) / AL.scale);
+  if (!AL.raf) AL.raf = requestAnimationFrame(() => { drawAlign(); renderAlign(); });
+});
+window.addEventListener("mouseup", () => {
+  if (!AL.drag) return;
+  $("av_" + AL.drag.name).classList.remove("moving"); AL.drag = null; drawAlign(); renderAlign();
+});
+$("tabAlign").addEventListener("click", openAlign);
+$("compatBadge").addEventListener("click", ev => {  // the count is a way in: it opens the list and lights up what it counts; it never folds the list away
+  ev.preventDefault(); ev.stopPropagation(); $("detCompat").open = true;
+  const rows = [...document.querySelectorAll("#compat .cf-warning, #compat .cf-note")];
+  for (const r of rows) { r.classList.remove("flash"); void r.offsetWidth; r.classList.add("flash"); }
+  if (rows.length) rows[0].scrollIntoView({ block: "nearest" });
+});
+$("tabScans").addEventListener("click", closeAlign);
+$("alignBarBtn").addEventListener("click", openAlign);
+$("avApply").addEventListener("click", () => { if (alMoved()) alignWith({}); });
+$("avUndo").addEventListener("click", () => { AL.shift = { x: 0, y: 0, z: 0 }; AL.suggested = false; drawAlign(); renderAlign(); });
+$("avAuto").addEventListener("click", () => { AL.shift = { x: 0, y: 0, z: 0 }; AL.suggested = false; realign({ clear: true }); });
+$("avAgain").addEventListener("click", () => { AL.shift = { x: 0, y: 0, z: 0 }; AL.suggested = false; realign({}); });   // the same settings and the same position, computed again by the tool as it is now
+$("avSuggest").addEventListener("click", () => {  // show where the tool would put it, as a move that can be applied or cancelled like the user's own
+  const sg = S.data.registration && S.data.registration.suggestion; if (!sg || !AL.data || busy()) return;
+  AL.shift = { x: sg.shift_mm[0], y: sg.shift_mm[1], z: sg.shift_mm[2] }; AL.suggested = true; drawAlign(); renderAlign();
+});
+$("avExact").addEventListener("click", () => alignWith({ refine: false }));
+$("chkDeform").addEventListener("change", ev => alignWith({ deformable: ev.target.checked }));
+$("chkRefine").addEventListener("change", ev => alignWith({ refine: ev.target.checked }));
+
+// ---------------------------------------------------------------- tools and edits
+
+function setTool(tool) {
+  S.tool = tool;
+  $("btnDraw").classList.toggle("on", !!tool && tool.kind === "box" && !tool.lesion);
+  $("btnRedo").classList.toggle("on", !!tool && tool.kind === "box" && !!tool.lesion);
+  $("btnLinkLesion").classList.toggle("on", !!tool && tool.kind === "link");
+  $("btnMeasure").classList.toggle("on", !!tool && tool.kind === "rule" && !tool.lesion);
+  $("btnMeasureSel").classList.toggle("on", !!tool && tool.kind === "rule" && !!tool.lesion);
+  for (const k of KS) if (PANES[k]) PANES[k].el.classList.toggle("tool", !!tool);
+  const ruleText = () => { const l = tool.lesion && S.data.lesions.find(x => x.id === tool.lesion), node = l ? l.type === "node" : $("newType").value === "node";
+    return tf(l ? "msg.rule_sel" : "msg.rule_new", { id: tool.lesion, what: t(node ? "ui.axis_short" : "ui.axis_long") }); };
+  say(!tool ? "" : tool.kind === "box" ? (tool.lesion ? tf("msg.redo", { id: tool.lesion }) : t("msg.draw")) : tool.kind === "rule" ? ruleText() : t("msg.link"));
+  if (S.data) redraw();
+}
+async function finishBox(d) {
+  const k = d.k, tool = S.tool || {};
+  if (Math.abs(d.x1 - d.x0) < 3 || Math.abs(d.y1 - d.y0) < 3) { redraw(k); return; }
+  setTool(null); say(t("msg.outlining"));
+  try {
+    const res = await post(`/api/case/${S.cid}/box`, { scan: k, z: S.view[k].z, x0: d.x0, y0: d.y0, x1: d.x1, y1: d.y1, type: $("newType").value, organ: organBack($("newOrgan").value), lesion_id: tool.lesion || null });
+    applyData(res.case); say(""); select(res.lesion, false);
+  } catch (e) { say(e.message); redraw(); }
+}
+async function sendLine(body) {  // a diameter drawn by hand goes to the server; until it answers the line stays on the screen
+  S.pend = { k: body.scan, z: body.z, p0: body.p0, p1: body.p1 }; redraw(body.scan);
+  try {
+    const res = await post(`/api/case/${S.cid}/measure`, body); S.pend = null; applyData(res.case); select(res.lesion, false);
+    const l = res.case.lesions.find(x => x.id === res.lesion), tool = l[body.scan + "_tool_mm"];
+    if (body.scan === "baseline" && toMarker(l)) { redraw("followup"); pump(); }
+    const away = body.ruler && body.lesion_id ? awayFrom(l, body.scan, body.z, body.p0, body.p1) : null;  // drawn for a selected lesion, but not on it
+    say(tf("msg.measured", { id: l.id, scan: t("ui." + body.scan).toLowerCase(), mm: lineMM(body.scan, body.p0, body.p1).toFixed(1) }) + (tool === null || tool === undefined ? "" : gap() + tf("msg.tool_gave", { mm: fmt(tool) }))
+        + (away !== null && away > AWAY_MM ? gap() + tf("msg.line_away", { id: l.id, mm: away.toFixed(0) }) : ""));
+  } catch (e) { S.pend = null; say(e.message); redraw(); }
+}
+function finishRule(d) {
+  const k = d.k, tool = S.tool || {};
+  if (lineMM(k, [d.x0, d.y0], [d.x1, d.y1]) < MIN_LINE_MM) { redraw(k); return; }   // a click or a slip, not a line: the ruler stays on
+  setTool(null);
+  sendLine({ scan: k, z: S.view[k].z, p0: [d.x0, d.y0], p1: [d.x1, d.y1], lesion_id: tool.lesion || null, type: $("newType").value, organ: organBack($("newOrgan").value), ruler: true });
+}
+function finishHandle(d) {  // an end of a line was dragged: the line becomes the physician's own
+  const ln = d.h.line, p0 = d.h.end ? ln.p0 : [d.x, d.y], p1 = d.h.end ? [d.x, d.y] : ln.p1;
+  if (lineMM(d.k, p0, p1) < MIN_LINE_MM) { redraw(d.k); return; }
+  if (S.tool) setTool(null);
+  sendLine({ scan: d.k, z: ln.z, p0, p1, lesion_id: ln.id, axis: ln.axis, part: ln.part });
+}
+async function realign(body) {
+  try { S.jobError = null; applyData(await post(`/api/case/${S.cid}/align`, body)); say(""); }
+  catch (e) { say(e.message); renderSide(); }
+}
+async function linkWith(id) {
+  const a = S.tool.lesion; setTool(null);
+  try { const res = await post(`/api/case/${S.cid}/link`, { a, b: id }); applyData(res.case); select(res.lesion, false); }
+  catch (e) { say(e.message); }
+}
+async function edit(id, changes) {
+  try { applyData(await post(`/api/case/${S.cid}/lesion/${id}`, changes)); say(""); }
+  catch (e) { say(e.message); renderSide(); }
+}
+
+$("caseSel").addEventListener("change", ev => { ev.target.blur(); openCase(ev.target.value); });
+$("langSel").addEventListener("change", ev => { ev.target.blur(); loadLocale(ev.target.value); });
+function setTheme(name) {  // dark or light; the scan pictures stay on black in both
+  const th = name === "light" ? "light" : "dark";
+  document.documentElement.dataset.theme = th;
+  document.querySelectorAll("#themeSw button").forEach(b => b.classList.toggle("on", b.dataset.theme === th));
+  try { localStorage.setItem("ra.theme", th); } catch (e) { /* private window: not remembered */ }
+}
+window.setTheme = setTheme;
+document.addEventListener("click", ev => { const b = ev.target.closest("#themeSw button"); if (b) { b.blur(); setTheme(b.dataset.theme); } });
+const stored = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+setTheme(stored("ra.theme") || "dark");
+$("btnNew").addEventListener("click", async () => {
+  try { const d = await post("/api/cases", {}); S.sel = null; setTool(null); S.jobError = null; await loadCases(); applyData(d); } catch (e) { say(e.message); }
+});
+$("btnDelCase").addEventListener("click", async () => {
+  if (!S.data || S.data.meta.preset || !confirm(tf("msg.delete_case", { label: S.data.meta.label || S.cid }))) return;
+  try { await api("/api/case/" + S.cid, { method: "DELETE" }); S.cid = null; const list = await loadCases(); if (list.length) openCase(list[0].id); } catch (e) { say(e.message); }
+});
+$("winSel").addEventListener("change", ev => { ev.target.blur(); setWindow(ev.target.value); });
+$("filterSel").addEventListener("change", ev => { S.filter = ev.target.value; renderSide(); });
+$("btnOutlines").addEventListener("click", () => toggleOutlines());
+for (const b of document.querySelectorAll(".linkseg button")) b.addEventListener("click", () => setLink(b.dataset.link));
+function toggleOutlines() { S.outlines = !S.outlines; $("btnOutlines").classList.toggle("on", S.outlines); redraw(); }
+function toggleLink() { setLink(S.linked ? "off" : S.follow); }
+$("btnZoomIn").addEventListener("click", () => zoomAt(S.active, 1.25));
+$("btnZoomOut").addEventListener("click", () => zoomAt(S.active, 0.8));
+$("btnReset").addEventListener("click", resetView);
+$("btnDraw").addEventListener("click", () => setTool(S.tool && S.tool.kind === "box" && !S.tool.lesion ? null : { kind: "box" }));
+$("btnRedo").addEventListener("click", () => { if (S.sel) setTool(S.tool && S.tool.kind === "box" && S.tool.lesion ? null : { kind: "box", lesion: S.sel }); });
+$("btnMeasure").addEventListener("click", () => setTool(S.tool && S.tool.kind === "rule" && !S.tool.lesion ? null : { kind: "rule" }));
+$("btnMeasureSel").addEventListener("click", () => { if (S.sel) setTool(S.tool && S.tool.kind === "rule" && S.tool.lesion ? null : { kind: "rule", lesion: S.sel }); });
+$("btnTool").addEventListener("click", async () => {
+  const l = S.sel && S.data.lesions.find(x => x.id === S.sel); if (!l) return;
+  try { for (const k of handScans(l)) applyData(await post(`/api/case/${S.cid}/measure/clear`, { lesion: l.id, scan: k })); say(""); } catch (e) { say(e.message); }
+});
+$("btnLinkLesion").addEventListener("click", () => { if (S.sel) setTool(S.tool && S.tool.kind === "link" ? null : { kind: "link", lesion: S.sel }); });
+$("btnUnlink").addEventListener("click", async () => { if (!S.sel) return; try { applyData(await post(`/api/case/${S.cid}/unlink`, { lesion: S.sel })); } catch (e) { say(e.message); } });
+document.querySelectorAll("#findBox button").forEach(el => el.addEventListener("click", async () => {
+  try { S.jobError = null; applyData(await post(`/api/case/${S.cid}/find`, { region: el.dataset.region })); } catch (e) { say(e.message); }
+}));
+document.addEventListener("click", ev => { const b = ev.target.closest("#ovl button"); if (b && !b.disabled) setOverlay(b.dataset.ov); });
+document.addEventListener("click", ev => { const b = ev.target.closest("#fitSw button"); if (b && !b.disabled) { b.blur(); setFitted(b.dataset.fit === "1"); } });
+$("selType").addEventListener("change", ev => S.sel && edit(S.sel, { type: ev.target.value }));
+$("selOrgan").addEventListener("change", ev => S.sel && edit(S.sel, { organ: organBack(ev.target.value) }));
+$("btnAccept").addEventListener("click", () => S.sel && edit(S.sel, { followup_status: "measured" }));
+$("btnGone").addEventListener("click", () => S.sel && edit(S.sel, { followup_status: "gone" }));
+$("btnSmall").addEventListener("click", () => S.sel && edit(S.sel, { followup_status: "too_small" }));
+$("btnDelete").addEventListener("click", async () => {
+  if (!S.sel || !confirm(tf("msg.delete_lesion", { id: S.sel }))) return;
+  try { const d = await api(`/api/case/${S.cid}/lesion/${S.sel}`, { method: "DELETE" }); S.sel = null; applyData(d); } catch (e) { say(e.message); }
+});
+$("btnConfirm").addEventListener("click", async () => {
+  try {
+    applyData(S.data.targets.confirmed ? await post(`/api/case/${S.cid}/reopen`) : await post(`/api/case/${S.cid}/confirm`, { physician: $("physician").value }));
+    say("");
+  } catch (e) { say(e.message); }
+});
+$("btnUndoStep").addEventListener("click", () => stepBack("undo"));
+$("btnRedoStep").addEventListener("click", () => stepBack("redo"));
+$("btnReport").addEventListener("click", () => window.open(`/api/case/${S.cid}/report.pdf?lang=${S.lang}&v=${Date.now()}`, "_blank"));
+document.addEventListener("keydown", ev => {
+  if (["INPUT", "SELECT", "TEXTAREA"].includes(ev.target.tagName) && ev.target.type !== "range") return;
+  if (S.data && (ev.ctrlKey || ev.metaKey) && !ev.altKey && ["z", "Z", "y", "Y"].includes(ev.key)) {  // Ctrl+Z, and Ctrl+Shift+Z or Ctrl+Y
+    ev.preventDefault(); stepBack(ev.shiftKey || ev.key === "y" || ev.key === "Y" ? "redo" : "undo"); return;
+  }
+  if (!S.data || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  if (AL.open) {  // on the Alignment tab the keys move the follow-up skeleton
+    const mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key];
+    if (mv && AL.data && !busy()) { ev.preventDefault(); AL.suggested = false; alNudge(AL.last, mv[0] * (ev.shiftKey ? 5 : 1), mv[1] * (ev.shiftKey ? 5 : 1)); drawAlign(); renderAlign(); }
+    else if ((ev.key === "PageUp" || ev.key === "PageDown") && AL.data && AL.data.rows) { ev.preventDefault(); alLevel(ev.key === "PageDown" ? 5 : -5); }
+    else if (ev.key === "Escape") { if (alMoved()) $("avUndo").click(); else closeAlign(); }
+    else if (ev.key === "Enter" && alMoved()) $("avApply").click();
+    return;
+  }
+  const k = S.active, z = S.view[k].z, step = { ArrowUp: -1, ArrowDown: 1, PageUp: -10, PageDown: 10 }[ev.key];
+  if (step) { ev.preventDefault(); setSlice(k, z + step); }
+  else if (ev.key === "Home") { ev.preventDefault(); setSlice(k, 0); }
+  else if (ev.key === "End") { ev.preventDefault(); setSlice(k, 1e9); }
+  else if (ev.key === "Escape") setTool(null);
+  else if (ev.key === "s" || ev.key === "S") { if (S.data.registration) setOverlay(overlayNow() === "off" ? "image" : "off"); }
+  else if (ev.key === "f" || ev.key === "F") { if (S.data.registration) setFitted(!fittedNow()); }
+  else if (ev.key === "o" || ev.key === "O") toggleOutlines();
+  else if ((ev.key === "m" || ev.key === "M") && !$("btnMeasure").disabled) (S.sel ? $("btnMeasureSel") : $("btnMeasure")).click();
+  else if (ev.key === "l" || ev.key === "L") toggleLink();
+});
+
+KS.forEach(buildPane); PANES.baseline.el.classList.add("active");
+buildLut();
+window.addEventListener("resize", () => { fit(); fitAlign(); });
+api("/api/locale/en").then(L => { const want = stored("ra.lang") || (navigator.language || "en").slice(0, 2); return loadLocale(L.available.includes(want) ? want : "en"); }).then(async () => {
+  const list = await loadCases(), q = new URLSearchParams(location.search), want = q.get("case");
+  if (q.get("sub") === "1") S.overlay = "image";
+  if (list.length) await openCase(list.some(c => c.id === want) ? want : list[0].id);
+  else { const d = await post("/api/cases", {}); await loadCases(); applyData(d); }
+  if (q.get("align") === "1") openAlign();
+}).catch(e => say(e.message));
+</script>
+</body>
+</html>

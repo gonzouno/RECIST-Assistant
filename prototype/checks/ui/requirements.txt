@@ -1,0 +1,3 @@
+# Only for the checks that drive the review page in a browser (development; Apache-2.0).
+# They use a Chromium that is already installed (CHECK_CHROMIUM, default /usr/bin/chromium-browser).
+playwright==1.66.1

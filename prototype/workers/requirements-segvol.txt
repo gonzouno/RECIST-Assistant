@@ -1,0 +1,11 @@
+# Environment of workers/segvol_worker.py (Python 3.11): SegVol, MIT.
+# SegVol's model code needs MONAI 1.3.x and numpy below 2, and nibabel 5.5 needs numpy 2: hence nibabel 5.4.
+# This exact set was installed from this file and run (DEPLOY.md, section 5).
+torch==2.8.0
+transformers==4.57.6
+monai==1.3.2
+numpy==1.26.4
+scipy==1.17.1
+nibabel==5.4.2
+einops==0.8.2
+huggingface-hub==0.36.2

@@ -1,0 +1,9 @@
+{
+  "ts_python": "envs/totalseg/bin/python",
+  "ts_home": "models/totalseg_home",
+  "segvol_python": "envs/segvol/bin/python",
+  "segvol_model": "models/segvol",
+  "cases_dir": "cases",
+  "threads": 8,
+  "name_bones": true
+}

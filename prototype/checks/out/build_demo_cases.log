@@ -1,0 +1,20 @@
+loaded: baseline (512, 512, 167) [0.65 0.65 2.5 ], follow-up (512, 512, 173) [0.62 0.62 2.5 ]
+lesions: baseline 14, follow-up 4 (measured in 0.3s)
+looked for 5 unmatched baseline lesions at follow-up in 9.0s
+case written to cases/p008_abdomen in 126.5s: {'matched': 4, 'split': 0, 'merged': 0, 'complex': 0, 'check': 5, 'not found': 5, 'new': 0}
+report: cases/p008_abdomen/report.pdf
+loaded: baseline (512, 512, 375) [0.57 0.57 1.  ], follow-up (512, 512, 345) [0.58 0.58 1.  ]
+lesions: baseline 41, follow-up 30 (measured in 0.9s)
+looked for 6 unmatched baseline lesions at follow-up in 16.7s
+case written to cases/p016_thorax in 184.5s: {'matched': 23, 'split': 1, 'merged': 1, 'complex': 0, 'check': 6, 'not found': 7, 'new': 4}
+report: cases/p016_thorax/report.pdf
+loaded: baseline (512, 512, 311) [0.57 0.57 1.  ], follow-up (512, 512, 317) [0.59 0.59 1.  ]
+lesions: baseline 95, follow-up 86 (measured in 1.6s)
+case written to cases/p012_thorax in 165.4s: {'matched': 65, 'split': 0, 'merged': 9, 'complex': 0, 'check': 0, 'not found': 11, 'new': 12}
+report: cases/p012_thorax/report.pdf
+loaded: baseline (512, 512, 199) [0.76 0.76 2.5 ], follow-up (512, 512, 192) [0.7 0.7 2.5]
+lesions: baseline 8, follow-up 8 (measured in 0.3s)
+looked for 1 unmatched baseline lesions at follow-up in 9.4s
+case written to cases/p007_abdomen_dicom in 147.1s: {'matched': 7, 'split': 0, 'merged': 0, 'complex': 0, 'check': 1, 'not found': 0, 'new': 1}
+report: cases/p007_abdomen_dicom/report.pdf
+demo cases done
