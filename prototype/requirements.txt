@@ -1,0 +1,11 @@
+# The engine and the review page (Python 3.12). The versions are the ones the prototype was run with.
+# The model programs have their own environments: workers/requirements-totalsegmentator.txt and
+# workers/requirements-segvol.txt. See DEPLOY.md.
+SimpleITK==2.6.0
+numpy==2.5.5
+scipy==1.18.1
+pydicom==3.0.2
+reportlab==5.2.0
+pillow==13.0.0
+fastapi==0.168.4
+uvicorn==0.58.0

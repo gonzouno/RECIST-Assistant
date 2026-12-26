@@ -1,0 +1,8 @@
+patient,subset,region,base_date,fu_date,alias,none_mm,rigid_mm,final_mm,deformable,seconds
+3,test,abdomen,20210615,20210825,A,18.3,11.1,4.8,True,2.8
+3,test,abdomen,20210615,20210825,B,11.5,4.6,3.6,True,2.8
+3,test,abdomen,20210615,20210825,C,13.3,6.2,0.9,True,2.8
+12,train,thorax,20190415,20190703,A,283.2,5.9,0.8,True,2.1
+12,train,thorax,20190415,20190703,B,283.1,4.0,0.5,True,2.1
+22,train,abdomen,20201029,20210317,A,30.2,12.5,4.0,True,3.2
+22,train,abdomen,20201029,20210317,B,33.3,18.7,8.1,True,3.2

@@ -1,0 +1,23 @@
+3 abdomen 20210615 -> 20210825 lesions 3 -> 3 {'matched': 3}
+3 abdomen 20210615 -> 20211027 lesions 3 -> 3 {'matched': 3}
+7 abdomen 20210526 -> 20210802 lesions 6 -> 8 {'matched': 6, 'new': 2}
+7 abdomen 20210526 -> 20211007 lesions 6 -> 8 {'matched': 6, 'new': 2}
+8 abdomen 20220825 -> 20221012 lesions 14 -> 11 {'matched': 8, 'split': 1, 'not found': 5}
+8 abdomen 20220825 -> 20221129 lesions 14 -> 5 {'matched': 5, 'not found': 9}
+8 abdomen 20220825 -> 20230117 lesions 14 -> 5 {'matched': 5, 'not found': 9}
+12 thorax 20190415 -> 20190703 lesions 135 -> 91 {'matched': 78, 'merged': 11, 'split': 1, 'not found': 28}
+12 thorax 20190415 -> 20191030 lesions 135 -> 74 {'matched': 63, 'complex': 1, 'merged': 9, 'not found': 44}
+13 abdomen 20210610 -> 20210819 lesions 2 -> 2 {'matched': 2}
+13 abdomen 20210610 -> 20211021 lesions 2 -> 2 {'matched': 2}
+16 thorax 20230612 -> 20230808 lesions 27 -> 29 {'matched': 22, 'merged': 1, 'not found': 3, 'new': 6}
+16 thorax 20230612 -> 20230914 lesions 27 -> 19 {'matched': 16, 'not found': 11, 'new': 3}
+22 abdomen 20201029 -> 20210112 lesions 8 -> 16 {'matched': 8, 'new': 8}
+22 abdomen 20201029 -> 20210317 lesions 8 -> 13 {'matched': 7, 'not found': 1, 'new': 6}
+23 abdomen 20210729 -> 20211103 lesions 9 -> 11 {'matched': 7, 'not found': 2, 'new': 4}
+23 abdomen 20210729 -> 20211207 lesions 9 -> 11 {'matched': 4, 'split': 1, 'merged': 1, 'not found': 2, 'new': 4}
+25 abdomen 20221220 -> 20230206 lesions 6 -> 4 {'matched': 3, 'merged': 1}
+25 abdomen 20221220 -> 20230317 lesions 6 -> 4 {'matched': 3, 'merged': 1}
+30 thorax 20230321 -> 20230522 lesions 13 -> 14 {'matched': 13, 'new': 1}
+30 thorax 20230321 -> 20230720 lesions 13 -> 12 {'matched': 12, 'not found': 1}
+31 thorax 20230810 -> 20231017 lesions 7 -> 3 {'matched': 3, 'not found': 4}
+35 abdomen 20210707 -> 20210913 lesions 3 -> 3 {'matched': 3}
